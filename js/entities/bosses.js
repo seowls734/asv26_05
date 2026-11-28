@@ -40,7 +40,7 @@ const BOSSDEF={
  golem:{name:'고대 돌골렘',w:40,h:56,hp:40,col:'#8e8a9e',armor:1}
 };
 function mkBoss(kind,cx,ty){const d=BOSSDEF[kind];
-  return {type:'boss',kind,name:d.name,x:cx-d.w/2,y:ty+16-d.h,w:d.w,h:d.h,hp:d.hp,maxHp:d.hp,gy:ty+16,col:d.col,armor:!!d.armor,weak:d.weak||null,immune:d.immune||{},fly:!!d.fly,
+  return {type:'boss',kind,name:d.name,x:cx-d.w/2,y:ty+16-d.h,w:d.w,h:d.h,hp:d.hp,maxHp:d.hp,gy:ty+16,col:d.col,armor:!!d.armor,weak:d.weak||null,absorb:d.absorb||null,immune:d.immune||{},fly:!!d.fly,
     state:'sleep',t:0,coreOpen:0,face:-1,frozen:0,burn:0,shock:0,root:0,orb:0,slow:0,slowImm:0,drown:0,drownImm:0,flash:0,kvx:0,vx:0,vy:0,air:false,phase:1,cool:60,freezeImm:0,shockImm:0,orbImm:0,aim:0,beamEnd:null,
     minX:0,maxX:9999,hidden:kind==='worm',alpha:1,hist:[],hops:0,sink:0,bite:0};}
 function bossBend(b){if(b.kind!=='golem')return 0;return (b.state==='recover'||b.state==='stagger'||b.state==='dying')?10:b.state==='slamUp'?-3:0;}
@@ -201,7 +201,7 @@ function updateBoss(){
     if(b.t>=120){b.state='dead';b.dead=true;const [cx,cy]=bossCore(b);puff(cx,cy,40,b.col,2.6,0,40);sfx('solve');flash=10;bossHaz=[];
       screenEl.classList.remove('bossfight');$('bossbar').hidden=true;
       for(const e of enemies)if(!e.dead&&e.type!=='boss'){e.dead=true;puff(e.x+e.w/2,e.y+e.h/2,8,'#ffffff',1.2);}
-      if(b.kind==='golem'||b.kind==='demonking'){grid[8][b.exitCol]='X';grid[9][b.exitCol]='X';setTimeout(()=>toast(b.kind==='golem'?'돌골렘을 쓰러뜨렸다! 빛나는 출구로 가자':'마왕을 쓰러뜨렸다! 빛나는 출구로 가자',3000,true),400);}
+      if(b.kind==='golem'||b.kind==='demonking'||b.kind==='s3moon'){grid[8][b.exitCol]='X';grid[9][b.exitCol]='X';setTimeout(()=>toast(b.name+'을(를) 쓰러뜨렸다! 빛나는 출구로 가자',3000,true),400);}
       else{items.push({type:'chest',x:b.chestCol*TS+1,y:b.gy-12,w:14,h:12,t:0});setTimeout(()=>toast(b.name+' 처치! 보물상자를 열어 보자 (E)',2800,true),400);}
     }
     return;
@@ -230,6 +230,8 @@ function updateBoss(){
 function updateBossHaz(){
   for(const h of bossHaz){
     h.t++;
+    // 시즌 3 보스용 자유 공격: h.upd(h)가 움직임을 맡고, h.hurt(h)가 true일 때만 닿으면 피해 (없으면 overlap)
+    if(h.kind==='custom'){h.upd(h);if(!h.dead&&!h.nodmg&&(h.hurt?h.hurt(h):overlap(h,p)))hurtPlayer(h.x+h.w/2);continue;}
     if(h.kind==='wave'){h.x+=h.dir*h.vx;const fx=h.dir>0?h.x+h.w:h.x;if(solid(Math.floor(fx/TS),Math.floor((h.y+h.h-1)/TS))||h.t>150)h.dead=true;
       if(frame%2===0)particles.push({x:h.x+h.w/2,y:h.y+h.h,vx:-h.dir*.6,vy:-1-Math.random(),life:16,max:16,c:'#8e8a9e',g:.1});}
     else if(h.kind==='rock'||h.kind==='pebble'){h.vy+=.22;h.x+=h.vx;h.y+=h.vy;
@@ -256,7 +258,7 @@ function openChest(it){
   it.opened=true;const r=REWARDS[lvlIndex];
   // 시즌 2 상자: 하트를 모두 채우고 동전 10개
   // 시즌 2 상자: 검 강화 + 하트를 모두 채우고 동전 10개 (2-1·2-2는 새 화살도)
-  if(lvl.season===2){gotCount=Math.max(gotCount,lvlIndex+1);applyAbilities();p.hp=p.maxHp;p.coins+=10;flash=8;shake=4;sfx('solve');puff(it.x+7,it.y,30,'#ff9a8f',2,.02,40);
+  if(lvl.season>=2){gotCount=Math.max(gotCount,lvlIndex+1);applyAbilities();p.hp=p.maxHp;p.coins+=10;flash=8;shake=4;sfx('solve');puff(it.x+7,it.y,30,'#ff9a8f',2,.02,40);
     const ei2=r?ELEM.findIndex(e=>e.id===r):-1;
     if(ei2>=0){setElem(ei2);summons.push({type:'reward',x:it.x+7,y:it.y-8,life:160,r,t:0});const [nm,desc]=REWARDINFO[r];
       toast(nm+' 획득! '+desc,4200,true);setTimeout(()=>toast((TOUCH?'속성 버튼':'F 키나 '+((ei2+1)%10)+'번 키')+'로 '+nm+'을 고를 수 있어요',3000),4400);

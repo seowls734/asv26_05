@@ -1,4 +1,4 @@
-// season3.js — 시즌 3 오프닝 (큰 나무 위 → 바람 화살 차지 + 좌클릭으로 독수리 타기 → 날고 또 날고 → 난파선 → 거석상 아르리스로)
+// season3.js — 시즌 3 오프닝 (큰 나무 위 → 바람 화살 차지 + 좌클릭으로 독수리 타기 → 날고 또 날고 → 난파선 → 시즌 3 스테이지 3-1로)
 // 모든 파일은 index.html의 <script> 순서대로 같은 전역 범위에서 실행됩니다.
 // ending.js의 ending 변수·endText·clearEndText, ending2.js의 노을 장면(e2DrawSunset)을 함께 쓴다 (ending.kind==='s3').
 
@@ -6,8 +6,6 @@
 // 비행 연출 시간표 (프레임, 60fps, 독수리에 탄 뒤부터)
 const S3_T={ride:130,night:260,dawn:520,wreck:780,fight:1010,elec:1150,black:1270,text:1300,go:1420};
 const S3_KX=92,S3_FEET=E2_BRANCH-40; // 나무 장면에서 기사 위치 (화면 좌표, 발끝)
-// 안드로이드 앱 안에서는 한글·공백 없는 이름으로 넣어 둔 파일을 연다
-const S3_ARRIS=/PKApp/.test(navigator.userAgent)?'arris.html':'거석상 아르리스.html';
 
 function s3Unlocked(){try{return localStorage.getItem('pk_season3')==='1';}catch(_){return false;}}
 function startSeason3(fly){
@@ -80,7 +78,8 @@ function updateSeason3(){
   if(f>=T.elec&&f<T.black&&f%4===0){const a=Math.random()*6.28,k=s3EaglePos(f);E.parts.push({x:k.x+Math.cos(a)*10-6,y:k.y-14+Math.sin(a)*8,vx:Math.cos(a)*.4,vy:Math.sin(a)*.4,g:0,life:10,max:10,c:Math.random()<.5?'#ffe14d':'#ffffff',s:1});}
   if(f===T.go){
     try{localStorage.setItem('pk_season3','1');}catch(_){}
-    location.href=encodeURI(S3_ARRIS)+'?s3=1';
+    // 비행이 끝나면 시즌 3 첫 스테이지(3-1 난파선의 바다)로
+    endEnding();p.hp=p.maxHp;loadLevel(S3_START);state='play';$('overlay').hidden=true;
   }
 }
 
@@ -242,9 +241,9 @@ function s3DrawFly(){
   cap('b','또 날고',T.night+30,T.dawn-20,24,'#d8e0ff');
   cap('c','날아서 가니…',T.dawn+30,T.wreck-10,24,'#ffe2b0');
   cap('d','난파선이 보였다.',T.wreck+50,T.fight,170);
-  cap('e','저 아래에서 누군가 거대한 문어와 싸우고 있다!',T.fight+10,T.elec+10,170,'#ffd0dc');
+  cap('e','거대한 문어가 배를 휘감고 있다!',T.fight+10,T.elec+10,170,'#ffd0dc');
   cap('f','기사는 전기 화살을 꺼내 들었다.',T.elec+20,T.black,170,'#ffe14d');
-  cap('g','— 거석상 아르리스로 이어집니다 —',T.text,T.go+60,96,'#e8e2d0');
+  cap('g','— 3-1 난파선의 바다 —',T.text,T.go+60,96,'#e8e2d0');
 }
 function drawSeason3(){
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -252,4 +251,11 @@ function drawSeason3(){
   ctx.save();ctx.translate(sx,sy);
   if(ending.ph==='fly')s3DrawFly();else s3DrawTree();
   ctx.restore();
+}
+
+/* ---------- 시즌 3 클리어 (3-3 개기월식을 쓰러뜨리고 출구로 나가면) ---------- */
+function startEnding3(){
+  try{localStorage.setItem('pk_season3','1');}catch(_){}
+  state='win';fade=0;$('bossbar').hidden=true;screenEl.classList.remove('bossfight');
+  overlay('시즌 3 클리어!','개기일식과 개기월식이 걷히고, 하늘에 다시 해와 달이 떴다. 엘프 기사의 하늘 길은 여기서 끝난다. · 모은 동전 '+p.coins+'개','R 키를 누르거나 화면을 눌러 처음부터');
 }

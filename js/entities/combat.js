@@ -4,7 +4,7 @@
 /* ================= combat ================= */
 function hurtPlayer(srcX){
   if(p.inv>0||p.shadow>0||state!=='play')return;
-  p.hp--;p.inv=70;shake=7;freeze=4;sfx('hurt');puff(p.x+5,p.y+7,10,'#ff7b6b',1.6);
+  p.hp--;p.inv=70;shake=7;freeze=4;sfx('hurt');if(TOUCH&&navigator.vibrate)try{navigator.vibrate(40);}catch(_){}puff(p.x+5,p.y+7,10,'#ff7b6b',1.6);
   if(!p.riding){p.vx=(p.x+p.w/2<srcX?-1:1)*2.6;p.vy=-3.4;p.dashT=0;p.knockT=12;}
   if(p.hp<=0)die();
 }
@@ -27,6 +27,8 @@ function dmgEnemy(e,n,kx,dot,pierce){
         if(!bossHint){bossHint=true;toast('코어가 닫혀 있어! 공격 뒤 열리는 초록 코어를 노려',2400,true);}}
       return;
     }
+    // 흡수 속성(개기일식의 불): 피해 대신 회복
+    if(e.absorb&&hitElem&&e.absorb[hitElem]){e.hp=Math.min(e.maxHp,e.hp+n);e.flash=4;if(!dot){puff(cx,cy,10,'#ff9a2a',1.6,-.04,18);if(!e.absorbHint){e.absorbHint=true;toast(e.name+'이(가) '+ELEM.find(q=>q.id===hitElem).name+'을(를) 흡수해 회복했다!',1800,true);}}return;}
     if(e.weak&&hitElem&&e.weak[hitElem]){n=Math.ceil(n*e.weak[hitElem]);if(!dot){puff(cx,cy,12,'#ffd34d',2.2,0,16);if(!e.weakHint){e.weakHint=true;toast('약점 공격! 대미지 2배',1500,true);}}}
     e.hp-=n;e.flash=dot?4:8;
     if(!dot){freeze=Math.max(freeze,2);shake=Math.max(shake,3);sfx('hit');puff(cx,cy,10,e.col,1.8,0,16);}

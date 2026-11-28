@@ -70,18 +70,22 @@ td:first-child{white-space:nowrap;font-family:var(--display);font-size:16px}
   .pcOnly{display:none}
 }
 @media (hover:hover),(pointer:fine){.touchOnly{display:none}}
-@media (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:560px){
-  /* 기본 margin 8px 때문에 가로 화면이 몇 px 넘쳐 스크롤되던 것 수정 */
-  body{padding-block:6px;margin:0}
-  .rotate-tip{display:none}
-  header,.info{display:none}
-  .wrap{max-width:none}
-  .play{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
-  .touch{display:contents}
-  .pad.move{grid-column:1;grid-row:1;grid-template-columns:repeat(2,54px)}
-  .screen{grid-column:2;grid-row:1;justify-self:center;width:min(100%,calc((100dvh - 28px) * 320 / 192))}
-  .pad.act{grid-column:3;grid-row:1;grid-template-columns:repeat(2,54px)}
-  .touch button{height:50px;font-size:15px}
-  .pad.move button{height:64px}
-}
+/* ===== 휴대폰: 화면을 꽉 채우는 가로 게임 화면 + 반투명 버튼 =====
+   html.land = 터치 기기 (main.js가 붙인다). html.rot = 세로로 들고 있을 때 → 게임 전체를 90° 돌려 항상 가로로 보여 준다 */
+html.land,html.land body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html.land header,html.land .info,html.land .rotate-tip{display:none}
+html.land .wrap{max-width:none;display:block}
+html.land .play{position:fixed;left:0;top:0;width:100vw;height:100vh;width:100dvw;height:100dvh;display:flex;align-items:center;justify-content:center;gap:0;background:#000}
+html.rot .play{width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}
+html.land .screen{border:0;box-shadow:none;width:min(100%,calc(100dvh * 320 / 192));cursor:default}
+html.rot .screen{width:min(100%,calc(100dvw * 320 / 192))}
+html.land .touch{display:block;position:absolute;inset:0;pointer-events:none;z-index:4}
+html.land .pad{position:absolute;bottom:max(8px,env(safe-area-inset-bottom,0px));pointer-events:auto;gap:8px}
+html.land .pad.move{left:max(10px,env(safe-area-inset-left,0px));grid-template-columns:repeat(2,clamp(56px,11vmin,76px))}
+html.land .pad.act{right:max(10px,env(safe-area-inset-right,0px));grid-template-columns:repeat(3,clamp(52px,10vmin,70px))}
+html.land .touch button{height:clamp(46px,9vmin,64px);font-size:clamp(14px,3.2vmin,19px);background:rgba(42,36,64,.42);border:2px solid rgba(236,231,245,.28);border-bottom-width:4px;border-radius:12px;color:rgba(236,231,245,.92);text-shadow:1px 1px 0 #000}
+html.land .pad.move button{height:clamp(64px,14vmin,92px);font-size:clamp(20px,5vmin,28px)}
+html.land .touch button.on{background:rgba(255,211,77,.35);border-bottom-width:2px}
+html.land .touch button.hot{color:var(--gold)}
+html.land .overlay{z-index:5}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}.toast{transition:none}}

@@ -5,8 +5,9 @@ function step(){
   frame++;
   if(ending){updateEnding();return;}
   if(state==='trans'){fade+=.05;if(fade>=1){fade=1;if(lvlIndex===S2_START-1)startEnding();
+    else if(lvlIndex===S3_START-1)startEnding2();
     else if(lvlIndex+1<LEVELS.length){loadLevel(lvlIndex+1);state='play';}
-    else startEnding2();}return;}
+    else startEnding3();}return;}
   if(fade>0)fade=Math.max(0,fade-.05);
   if(state!=='play'){updateParticles();if(shake>0)shake*=.85;return;}
   if(freeze>0){freeze--;return;}
@@ -44,6 +45,18 @@ function loop(now){
 requestAnimationFrame(loop);
 
 /* ================= 모바일·앱 ================= */
+// 터치 기기는 html.land(꽉 찬 가로 화면 + 반투명 버튼), 세로로 들면 html.rot(게임 전체를 90° 돌려 가로로)
+function mobileLayout(){
+  const h=document.documentElement,touch=matchMedia('(pointer:coarse)').matches||TOUCH;
+  h.classList.toggle('land',touch);
+  h.classList.toggle('rot',touch&&innerHeight>innerWidth);
+}
+mobileLayout();addEventListener('resize',mobileLayout);addEventListener('orientationchange',()=>setTimeout(mobileLayout,120));
+// 플레이 중에는 화면이 꺼지지 않게 (지원하는 브라우저만)
+let wakeLock=null;
+function keepAwake(){if(wakeLock||!navigator.wakeLock||document.hidden)return;navigator.wakeLock.request('screen').then(l=>{wakeLock=l;l.addEventListener('release',()=>{wakeLock=null;});}).catch(()=>{});}
+addEventListener('pointerdown',keepAwake,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='play')keepAwake();});
 // 처음 터치하면 전체 화면 + 가로 고정 (안드로이드 앱 안에서는 이미 전체 화면이라 건너뜀)
 addEventListener('pointerdown',function fsOnce(e){if(e.pointerType!=='touch')return;removeEventListener('pointerdown',fsOnce,true);const d=document.documentElement;
   if(!document.fullscreenElement&&d.requestFullscreen&&!/PKApp/.test(navigator.userAgent))d.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});},true);

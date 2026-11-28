@@ -102,25 +102,29 @@ kbd{font:600 11px var(--body);color:var(--bone);border:1px solid var(--line);bor
 /* ===== 모바일 최적화: 가로 화면 꽉 채우기, 버튼은 화면 위에 반투명으로 ===== */
 html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pad button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@media (pointer:coarse) and (orientation:landscape){
-  body{padding:0;margin:0;overflow:hidden;height:100dvh}
-  .wrap{max-width:none;gap:0;height:100dvh;justify-content:center;align-items:center}
-  header,.legend,.tip,.rot{display:none!important}
-  .stage{width:min(100vw,100dvh*16/9);height:auto;border:0}
-  .pad{position:fixed;left:0;right:0;bottom:0;padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none;align-items:flex-end;z-index:5}
-  .pad>div{pointer-events:auto}
-  .pad>div:first-child button{width:68px;height:68px;font-size:22px}
-  .pad>div:last-child{display:grid;grid-template-columns:repeat(4,58px);gap:6px}
-  .pad button{width:58px;height:50px;font-size:13px;background:rgba(23,24,40,.5);border-color:rgba(236,228,214,.25);border-radius:10px}
-  .pad button.on{background:rgba(95,227,200,.35)}
-  .pad button.a{grid-column:4;grid-row:1/span 2;width:58px;height:106px;font-size:16px}
-  .bag{top:max(6px,env(safe-area-inset-top));bottom:auto}
+/* (예전에는 가로 화면에서만) 터치 기기 전체 화면 */
+  html.land body{padding:0;margin:0;overflow:hidden;height:100dvh}
+  html.land .wrap{max-width:none;gap:0;height:100dvh;justify-content:center;align-items:center}
+  html.land header,html.land .legend,html.land .tip,html.land .rot{display:none!important}
+  html.land .stage{width:min(100vw,100dvh*16/9);height:auto;border:0}
+  html.land .pad{position:fixed;left:0;right:0;bottom:0;padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none;align-items:flex-end;z-index:5}
+  html.land .pad>div{pointer-events:auto}
+  html.land .pad>div:first-child button{width:68px;height:68px;font-size:22px}
+  html.land .pad>div:last-child{display:grid;grid-template-columns:repeat(4,58px);gap:6px}
+  html.land .pad button{width:58px;height:50px;font-size:13px;background:rgba(23,24,40,.5);border-color:rgba(236,228,214,.25);border-radius:10px}
+  html.land .pad button.on{background:rgba(95,227,200,.35)}
+  html.land .pad button.a{grid-column:4;grid-row:1/span 2;width:58px;height:106px;font-size:16px}
+  html.land .bag{top:max(6px,env(safe-area-inset-top));bottom:auto}
   /* 싸우는 동안에는 상점·가방 버튼을 숨겨 HUD를 가리지 않게 (메뉴 화면에서만 보인다) */
-  #ov[hidden]~.bag{display:none}
-  .pad button{background:rgba(23,24,40,.38);width:54px;height:46px}
-  .pad>div:last-child{grid-template-columns:repeat(4,54px)}
-  .pad button.a{width:54px;height:98px}
-}
+  html.land #ov[hidden]~.bag{display:none}
+  html.land .pad button{background:rgba(23,24,40,.38);width:54px;height:46px}
+  html.land .pad>div:last-child{grid-template-columns:repeat(4,54px)}
+  html.land .pad button.a{width:54px;height:98px}
+
+/* 터치 기기(html.land)는 항상 가로: 세로로 들면(html.rotp) 화면 전체를 90° 돌린다 */
+html.land,html.land body{background:#000;-webkit-user-select:none;user-select:none}
+html.rotp .wrap{position:fixed;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}
+html.rotp .stage{width:min(100dvh,100dvw*16/9)}
 
 </style>
 
@@ -174,21 +178,21 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlig
   <div class="rot">📱 기기를 가로로 돌리면 화면이 더 크게 보여요</div>
   <div class="pad" id="pad">
     <div><button data-k="left" aria-label="왼쪽">◀</button><button data-k="right" aria-label="오른쪽">▶</button></div>
-    <div><button data-k="dash">대시</button><button data-k="jump">점프</button><button data-k="parry" aria-label="패링">패링</button><button data-k="tp" aria-label="순간이동">이동</button><button data-k="elem" id="elBtn" aria-label="화살 속성" style="color:#ffe14d">전기</button><button data-k="shoot" aria-label="활">활</button><button data-k="atk" class="a">공격</button></div>
+    <div><button data-k="dash">대시</button><button data-k="jump">점프</button><button data-k="parry" aria-label="패링">패링</button><button data-k="tp" aria-label="순간이동">이동</button><button data-k="reload" aria-label="장전">장전</button><button data-k="shoot" aria-label="화약총">총</button><button data-k="atk" class="a">공격</button></div>
   </div>
 
   <div class="legend kbd-only">
     <span><kbd>A</kbd><kbd>D</kbd> 이동</span>
     <span><kbd>W</kbd> 점프 (2단)</span>
-    <span><kbd>좌클릭</kbd> / <kbd>J</kbd> 엘프 검 (3초 꾹 = 거대한 검)</span>
-    <span><kbd>우클릭</kbd> / <kbd>L</kbd> 엘프 활 (2초 꾹 = 차지 화살)</span>
-    <span><kbd>F</kbd> / <kbd>1</kbd>~<kbd>0</kbd> 화살 속성 (10가지)</span>
+    <span><kbd>좌클릭</kbd> / <kbd>J</kbd> 근접 공격</span>
+    <span><kbd>우클릭</kbd> / <kbd>L</kbd> 화약총 (꾹 누르면 연사)</span>
+    <span><kbd>R</kbd> 장전</span>
     
     <span><kbd>Space</kbd> 대시 (무적)</span>
     <span><kbd>E</kbd> 패링</span>
     <span><kbd>Q</kbd> 순간이동 (보스 반대편, 2초)</span>
   </div>
-  <p class="tip"><b>공략</b> · 몸통을 베면 11, 점프해서 가슴의 핵을 베면 26의 피해. 엘프 기사는 검과 활만 씁니다. 검은 좌클릭을 3초 누르고 떼면 거대한 검(베기의 4배)이 됩니다. 활은 마우스 방향(터치는 보스 자동 조준)으로 쏘며 한 발에 15 피해, 연사 간격 0.3초, 화살은 무제한입니다. 우클릭을 2초 누르고 떼면 속성마다 다른 차지 화살(쿨다운 4초)이 나갑니다. 속성은 F나 숫자 1~0으로 바꿉니다(그냥·얼음·불·전기·풀·빛·땅·바람·어둠·물). 전기 화살은 크라켄에게 2배. 검과 활 공격은 10% 확률로 치명타가 터져 피해가 3배가 됩니다. 붉게 표시되는 구역은 곧 공격이 닿는 자리입니다. 베기와 발차기는 점프로, 거대한 검기는 2단 점프나 대시로, 지진은 공중에서 피하세요. 체력이 절반 아래로 내려가면 불꽃이 거석상을 삼키며 불꽃 팔 두 개가 돋아 철퇴와 창을 휘두르고, 메테오, 파이어볼, 바위 투척, 지진, 화염방사, 지옥불이 더해집니다. 창의 낮은 줄은 점프로, 높은 줄은 가만히 서서 피하세요. E 패링은 공격이 닿기 직전에 누르면 피해를 막고 보스에게 반격합니다. 용암이 차오르면 가장 높은 발판으로 올라가세요.</p>
+  <p class="tip"><b>공략</b> · 몸통을 베면 11, 점프해서 가슴의 핵을 베면 26의 피해. 화약총은 마우스 방향으로 쏘며 한 발에 15 피해, 연사 간격 0.2초입니다. 6발을 모두 쏘면 10초 동안 장전합니다. 검과 총 공격은 10% 확률로 치명타가 터져 피해가 3배가 됩니다. 붉게 표시되는 구역은 곧 공격이 닿는 자리입니다. 베기와 발차기는 점프로, 거대한 검기는 2단 점프나 대시로, 지진은 공중에서 피하세요. 체력이 절반 아래로 내려가면 불꽃이 거석상을 삼키며 불꽃 팔 두 개가 돋아 철퇴와 창을 휘두르고, 메테오, 파이어볼, 바위 투척, 지진, 화염방사, 지옥불이 더해집니다. 창의 낮은 줄은 점프로, 높은 줄은 가만히 서서 피하세요. E 패링은 공격이 닿기 직전에 누르면 피해를 막고 보스에게 반격합니다. 용암이 차오르면 가장 높은 발판으로 올라가세요.</p>
 </div>
 
 <script>
@@ -197,7 +201,10 @@ const W=960,H=540,AW=1800,G=455,BMAX=1000;
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 const ov=document.getElementById('ov');
 let scale=1;
-function resize(){const r=cv.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));scale=cv.width/W;}
+function resize(){const r={width:cv.clientWidth,height:cv.clientHeight};const d=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));scale=cv.width/W;}
+// 터치 기기는 html.land(꽉 찬 가로 화면), 세로로 들면 html.rotp(90° 돌려서 가로)
+function mobileLayout(){const h=document.documentElement,t=matchMedia('(pointer:coarse)').matches;h.classList.toggle('land',t);h.classList.toggle('rotp',t&&innerHeight>innerWidth);}
+mobileLayout();addEventListener('resize',mobileLayout);addEventListener('orientationchange',()=>setTimeout(mobileLayout,120));
 new ResizeObserver(resize).observe(cv);resize();
 /* ---------- 엘프 기사가 주인공, 용사(이방인)는 동료 ---------- */
 const TOUCHDEV=matchMedia('(pointer:coarse)').matches;
@@ -609,7 +616,8 @@ let INV={},EQ={sword:false,rblade:false,staff:false},GOLD=0,UP={},QS={i:0,on:fal
 try{const sv=localStorage.getItem('arris_inv');if(sv){const o=JSON.parse(sv);INV=o.inv||{};EQ=Object.assign({sword:false,rblade:false,staff:false},o.eq||{});GOLD=o.gold||0;UP=o.up||{};QS=o.qs||QS}}catch(e){}
 try{if(INV.oath&&!INV.hero&&localStorage.getItem('arris_hg')!=='1'){INV.hero=1;localStorage.setItem('arris_hg','1');saveInv()}}catch(e){}
 // 폐광의 기사 시즌 3에서 넘어왔을 때 (?s3): 크라켄전에 엘프 기사·프로돔이 함께한다
-const S3MODE=(()=>{try{return new URLSearchParams(location.search).has('s3')}catch(e){return false}})();let s3Seen=false,s3T=0;
+const S3MODE=false; // 엘프 기사는 폐광의 기사로 돌아갔다 (아르리스는 원래 이방인 이야기)
+let s3Seen=false,s3T=0;
 function saveInv(){try{localStorage.setItem('arris_inv',JSON.stringify({inv:INV,eq:Object.assign({},EQ,coldStaff?{staff:true}:{}),gold:GOLD,up:UP,qs:QS}))}catch(e){}}
 const ICX={
   bloom:'<svg viewBox="0 0 40 40"><g fill="#ffb3d9" stroke="#fff3da" stroke-width="1"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="30" cy="20" rx="8" ry="5"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="5" fill="#ffd479"/></svg>',
@@ -769,7 +777,7 @@ function reset(){
     p:{x:420,y:G,vx:0,vy:0,face:1,hp:10,inv:0,onG:true,jumps:0,dash:0,dashCd:0,atk:0,atkHit:false,kb:0,dead:false,run:0,bow:0,bowT:0,aimA:0,held:false,par:0,parCd:0,tpCd:0,ammo:6,reload:0},
     b:{kind:'arris',max:BMAX,hw:92,ht:372,cy:208,cr:30,x:1180,face:-1,hp:BMAX,phase:1,state:'dormant',t:0,inv:0,walk:0,eye:0,flash:0,cd:1.6,last:'',d:{},awake:0,rise:0,sa:3,hs:0,kick:0,wb:0,fire:0,fa:0,vt:0,ma:-.9,pa:.9,ff:[{x:965,y:G-330},{x:1395,y:G-330}],
        fist:[{x:1060,y:G-90},{x:1315,y:G-45}]}};
-  demanded=false;dlg=false;S.rp=[];S.rz=[];S.pm=[];S.tw=null;S.evo=null;S.evoDone=0;if(lv===2)S.b=mkRein();else if(lv===6){S.tw=[mkEcl('sun',0,AW-300),mkEcl('moon',0,AW-640)];S.b=S.tw[0];S.ap=[];S.ef=[]}else if(lv===5){S.b=mkOct();S.ap=[];S.tn=[];{const tk=S3MODE||(INV.oxy||0)>0;if(S3MODE){S.tank=true;S.o2max=240;S.o2=240}else if(tk){INV.oxy--;if(!INV.oxy)delete INV.oxy;saveInv()}S.tank=tk;S.o2max=tk?240:12;S.o2=S.o2max}}else if(lv===4){S.b=mkPro();S.ap=[]}else if(lv===3){S.b=mkNat();S.ap=[];if(!INV.rdead)S.al=mkAlly()}S.trail=S.b.max;if((INV.prodom||(S3MODE&&lv===5))&&lv!==4)S.pa=mkPAlly();S.elf=true;S.ex=[];S.est=null;S.kn=null;S.hero=mkHero();
+  demanded=false;dlg=false;S.rp=[];S.rz=[];S.pm=[];S.tw=null;S.evo=null;S.evoDone=0;if(lv===2)S.b=mkRein();else if(lv===6){S.tw=[mkEcl('sun',0,AW-300),mkEcl('moon',0,AW-640)];S.b=S.tw[0];S.ap=[];S.ef=[]}else if(lv===5){S.b=mkOct();S.ap=[];S.tn=[];{const tk=S3MODE||(INV.oxy||0)>0;if(S3MODE){S.tank=true;S.o2max=240;S.o2=240}else if(tk){INV.oxy--;if(!INV.oxy)delete INV.oxy;saveInv()}S.tank=tk;S.o2max=tk?240:12;S.o2=S.o2max}}else if(lv===4){S.b=mkPro();S.ap=[]}else if(lv===3){S.b=mkNat();S.ap=[];if(!INV.rdead)S.al=mkAlly()}S.trail=S.b.max;if((INV.prodom||(S3MODE&&lv===5))&&lv!==4)S.pa=mkPAlly();S.elf=false;S.ex=[];S.est=null;S.kn=null;S.hero=null;
   const h1=document.querySelector('h1'),ey=document.querySelector('.eyebrow');
   if(h1)h1.innerHTML=lv===6?'<em>일식</em>과 <em>월식</em>':lv===5?'거대 문어 <em>크라켄</em>':lv===4?'남극의 지배자 <em>프로돔</em>':lv===3?'자연의 섭리 <em>액셉트</em>':lv===2?'초대 왕국의 황제 <em>라인하르트</em>':'고대의 거석상 <em>아르리스</em>';
   if(ey)ey.textContent=S3MODE&&lv===5?'폐광의 기사 시즌 3 · 난파선의 결투':lv===6?'일식과 월식 · 해와 달이 겹치는 땅':lv===5?'심해 · 가라앉은 무역선':lv===4?'남극 · 영원한 빙원':lv===3?'태고의 숲 · 세계수의 뿌리':lv===2?'무너진 왕궁 · 옥좌의 방':'봉인의 석실 · 최심부';
@@ -812,7 +820,7 @@ document.querySelectorAll('#pad button').forEach(bt=>{
 });
 document.getElementById('go').addEventListener('click',start);
 const mouse={x:0,y:0,on:false};
-function mpos(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H;mouse.on=true}
+function mpos(e){const r=cv.getBoundingClientRect();if(document.documentElement.classList.contains('rotp')){mouse.x=(e.clientY-r.top)/r.height*W;mouse.y=(r.right-e.clientX)/r.width*H}else{mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H}mouse.on=true}
 cv.parentElement.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousemove',mpos);
 addEventListener('mouseup',e=>{if(e.button===2)mouse.rd=false;if(e.button===0)mouse.ld=false});
@@ -5623,7 +5631,6 @@ function drawHUD(){
 
 // 시즌 3으로 들어왔으면 크라켄전 소개, 기사가 동료면 제목 화면에 '폐광의 기사로' 버튼
 if(S3MODE){lv=5;cineNext=false;reset();showOverlay('<div class="pre">폐광의 기사 · 시즌 3</div><div class="big" style="font-size:clamp(34px,8vw,84px)">난파선의 결투</div><p class="lore">날고, 또 날아서 닿은 바다. 가라앉은 무역선 아래에서 용사와 프로돔이 거대 문어 크라켄과 싸우고 있다. 엘프 기사는 독수리에서 뛰어내려 바닷속으로 들어갔다 — 전기 화살로 크라켄을 쓰러뜨려라.</p><p class="lore" style="font-size:13px">엘프 검: 3초 꾹 누르면 거대한 검 · 엘프 활: 2초 꾹 누르면 차지 화살 · F / 1~0으로 화살 속성 10가지</p><p class="lore" style="color:var(--rune)">나: 엘프 기사 · 동료: 용사, 프로돔 · 크라켄은 전기 화살에 2배 피해 · 산소통 지급</p><button class="go" id="go">전투 시작</button>')}
-else if(INV.knight){ov.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><button class="go" id="gopk" style="font-size:13px;padding:6px 12px;background:var(--stone)">⚔ 폐광의 기사로</button></div>');const gp=document.getElementById('gopk');gp&&gp.addEventListener('click',()=>{location.href='index.html'})}
 requestAnimationFrame(pxFrame);
 })();
 </script>

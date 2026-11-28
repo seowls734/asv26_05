@@ -171,6 +171,7 @@ function drawBoss(b,camR){
 }
 function drawBossHaz(camR){
   for(const h of bossHaz){
+    if(h.kind==='custom'){if(h.drw)h.drw(h,camR);continue;}
     const x=Math.round(h.x-camR),y=Math.round(h.y);
     if(h.kind==='wave'){for(let i=0;i<3;i++){const hh=10-i*3,xx=x+(h.dir>0?i*3:6-i*3);ctx.fillStyle='#1a1626';ctx.fillRect(xx,y+10-hh,4,hh);ctx.fillStyle=i===0?'#9a94a8':'#7a7488';ctx.fillRect(xx+1,y+11-hh,2,hh-1);}}
     else if(h.kind==='rock'||h.kind==='pebble'){const r=h.w/2;for(let yy=-r;yy<r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));ctx.fillStyle='#1a1626';ctx.fillRect(x+r-w-1,y+r+yy,w*2+2,1);ctx.fillStyle=yy<-r/3?'#9a94a8':'#6e6a7a';ctx.fillRect(x+r-w,y+r+yy,w*2,1);}}

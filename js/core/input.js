@@ -6,6 +6,7 @@ const K={},P={};
 // 방향키·스페이스도 같은 동작 (e.code 기준이라 한글 입력 상태에서도 작동)
 const MAP={KeyA:'a',KeyD:'d',KeyW:'w',KeyQ:'q',KeyE:'e',ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',Space:'w'};
 const mouse={x:240,y:96};
+const isRot=()=>document.documentElement.classList.contains('rot');
 // 숫자 키 → 속성 칸 번호 (1~9, 0은 10번째)
 function digitSlot(code){const m=/^Digit([0-9])$/.exec(code);return m?(+m[1]||10):0;}
 function setElem(i){elem=((i%unlocked)+unlocked)%unlocked;const e=ELEM[elem];$('badge').textContent=e.name+' 화살';$('badge').style.color=e.col;$('bElem').style.color=e.col;$('bElem').textContent=e.name;
@@ -67,7 +68,8 @@ document.querySelectorAll('#touch button').forEach(b=>{
   });
   b.addEventListener('pointermove',e=>{
     if(k!=='bow'||!aim.active)return;const dx=e.clientX-aim.sx,dy=e.clientY-aim.sy;
-    if(Math.hypot(dx,dy)>14){aim.dragged=true;aim.ang=Math.atan2(dy,dx);}
+    // 세로로 들어 게임을 90° 돌렸을 때(html.rot)는 화면 아래쪽이 게임의 오른쪽
+    if(Math.hypot(dx,dy)>14){aim.dragged=true;aim.ang=isRot()?Math.atan2(-dx,dy):Math.atan2(dy,dx);}
   });
   const up=()=>{
     b.classList.remove('on');
@@ -84,7 +86,7 @@ const moveFingers=new Map(); // pointerId → 'a' | 'd'
   const L=pad.querySelector('[data-k=a]'),R=pad.querySelector('[data-k=d]');if(!L||!R)return;
   pad.style.touchAction='none';
   // 두 버튼 사이 가운데선 왼쪽이면 ◀, 오른쪽이면 ▶
-  const dirAt=x=>{const l=L.getBoundingClientRect(),r=R.getBoundingClientRect();return x<(l.right+r.left)/2?'a':'d';};
+  const dirAt=(x,y)=>{const l=L.getBoundingClientRect(),r=R.getBoundingClientRect();return isRot()?(y<(l.bottom+r.top)/2?'a':'d'):(x<(l.right+r.left)/2?'a':'d');};
   const sync=()=>{const v=[...moveFingers.values()];
     for(const k of ['a','d']){const on=v.includes(k);if(on&&!K[k])P[k]=true;K[k]=on;}
     L.classList.toggle('on',v.includes('a'));R.classList.toggle('on',v.includes('d'));};
@@ -94,9 +96,9 @@ const moveFingers=new Map(); // pointerId → 'a' | 'd'
     if(state==='title'){startGame();return;}
     if(state==='over'||state==='win'){restart();return;}
     try{pad.setPointerCapture(e.pointerId);}catch(_){}
-    moveFingers.set(e.pointerId,dirAt(e.clientX));sync();
+    moveFingers.set(e.pointerId,dirAt(e.clientX,e.clientY));sync();
   });
-  pad.addEventListener('pointermove',e=>{if(!moveFingers.has(e.pointerId))return;e.preventDefault();moveFingers.set(e.pointerId,dirAt(e.clientX));sync();});
+  pad.addEventListener('pointermove',e=>{if(!moveFingers.has(e.pointerId))return;e.preventDefault();moveFingers.set(e.pointerId,dirAt(e.clientX,e.clientY));sync();});
   const up=e=>{if(moveFingers.delete(e.pointerId))sync();};
   pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('lostpointercapture',up);
 })();

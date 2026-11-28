@@ -1,7 +1,7 @@
 {
  "name": "폐광의 기사",
  "short_name": "폐광의 기사",
- "description": "엘프 기사의 도트 액션 — 시즌 3에서 거석상 아르리스와 이어집니다",
+ "description": "엘프 기사의 도트 액션 — 폐광에서 마계, 하늘 길까지",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",
