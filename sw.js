@@ -1,5 +1,5 @@
 // sw.js — 오프라인 캐시 (웹에서 설치형 앱으로 쓸 때). 파일이 바뀌면 VER을 올린다.
-const VER='pk-v4';
+const VER='pk-v5';
 const FILES=['./','index.html','거석상 아르리스.html','manifest.webmanifest','css/style.css',
  'js/core/config.js','js/gfx/sprite-helpers.js','js/data/elements.js','js/gfx/characters.js','js/data/mobs.js','js/data/mobs2.js','js/gfx/creatures.js','js/gfx/tiles.js',
  'js/data/map-helpers.js','js/data/hints.js','js/data/rooms.js','js/data/levels.js','js/data/levels2.js','js/core/state.js','js/core/input.js','js/core/audio.js','js/core/ui.js',
