@@ -26,7 +26,7 @@ function draw(){
   drawBossHaz(camR);
   for(const q of particles){if(q.kind)continue;ctx.globalAlpha=Math.max(0,Math.min(1,q.life/q.max*1.5));ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x-camR),Math.round(q.y),1,1);}
   ctx.globalAlpha=1;
-  drawSummons(camR);
+  drawSummons(camR);drawDarkWater(camR);
   // flames: smoke first, then additive fire
   for(const q of particles){if(q.kind!=='flame')continue;const k=q.life/q.max;if(k>.26)continue;const s=Math.round(q.size);ctx.globalAlpha=k*2;ctx.fillStyle='#3a2a2e';ctx.fillRect(Math.round(q.x-camR-s/2),Math.round(q.y-s/2),s,s);}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';

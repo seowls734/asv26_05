@@ -33,7 +33,9 @@ const BIGBOW={
  grass:sprite(BIGBOW_ROWS,{w:'#e8e2d0',k:'#3a2616',l:'#7a5230',x:'#6fdc5a'}),
  light:sprite(BIGBOW_ROWS,{w:'#ffffff',k:'#ffd34d',l:'#fff6c8',x:'#ffffff'}),
  earth:sprite(["wkkxx..","w..kkxx","w...lkx","w....lk","w....lk","w....lx","w....lk","w....lk","w....lx","w....lk","w....lk","w...lkx","w..kkxx","wkkxx.."],{w:'#c9925a',k:'#3a3640',l:'#7a7488',x:'#5a5468'}),
- wind:sprite(BIGBOW_ROWS,{w:'#e8ffc8',k:'#5a9a2a',l:'#b6f05a',x:'#e8ffc8'})};
+ wind:sprite(BIGBOW_ROWS,{w:'#e8ffc8',k:'#5a9a2a',l:'#b6f05a',x:'#e8ffc8'}),
+ dark:sprite(BIGBOW_ROWS,{w:'#d8c8ff',k:'#140a24',l:'#4a2a7a',x:'#a070ff'}),
+ water:sprite(["wkkxx..","w..kkxx","w...lkx","w....lk","w....lk","w....lx","w....lk","w....lk","w....lx","w....lk","w....lk","w...lkx","w..kkxx","wkkxx.."],{w:'#e6fbff',k:'#1a4a8a',l:'#4aa8ff',x:'#8fd6ff'})};
 
 const SLPAL={k:'#14241a',g:'#62d26f',G:'#3c9a4b',w:'#ffffff'};
 const SLIME=[variants(sprite(["....kkkk....","..kkggggkk..",".kggggggggk.",".kgwkgggwkk.","kggkkgggkkgk","kgggggggggGk","kGgggggggGGk",".kkkkkkkkkk."],SLPAL)),

@@ -99,11 +99,18 @@ function drawArrow(a,camR){
   if(a.charged&&id==='wind'){drawEagle(a,camR);return;}
   if(!a.charged){
     if(id==='earth'){for(let i=0;i<9;i++){ctx.fillStyle=i<3?'#8e8a9e':i>6?'#c9925a':'#7a5230';ctx.fillRect(Math.round(a.x-dx*i-camR),Math.round(a.y-dy*i),i<3?2:1,i<3?2:1);}return;}
+    if(id==='dark'){for(let i=0;i<9;i++){ctx.fillStyle=i<2?'#d8c8ff':i>6?'#a070ff':'#2a1840';ctx.fillRect(Math.round(a.x-dx*i-camR),Math.round(a.y-dy*i),1,1);}
+      ctx.fillStyle='rgba(160,112,255,.45)';for(let i=3;i<14;i+=3)ctx.fillRect(Math.round(a.x-dx*i-camR+(Math.random()-.5)*2),Math.round(a.y-dy*i+(Math.random()-.5)*2),1,1);return;}
+    if(id==='water'){for(let i=0;i<8;i++){ctx.fillStyle=i<2?'#e6fbff':i>5?'#8fd6ff':'#4aa8ff';ctx.fillRect(Math.round(a.x-dx*i-camR),Math.round(a.y-dy*i),1,1);}
+      ctx.fillStyle='#e6fbff';ctx.fillRect(Math.round(a.x-dx*10-camR),Math.round(a.y-dy*10+Math.sin(frame*.4)),1,1);return;}
     if(id==='wind'){for(let i=0;i<8;i++){ctx.fillStyle=i<2?'#e2ffa8':i>5?'#b6f05a':'#9acf4a';ctx.fillRect(Math.round(a.x-dx*i-camR),Math.round(a.y-dy*i),1,1);}
       ctx.fillStyle='rgba(226,255,168,.6)';for(let i=10;i<22;i+=3){ctx.fillRect(Math.round(a.x-dx*i-dy*3-camR),Math.round(a.y-dy*i+dx*3),1,1);ctx.fillRect(Math.round(a.x-dx*i+dy*3-camR),Math.round(a.y-dy*i-dx*3),1,1);}return;}
     for(let i=0;i<8;i++){ctx.fillStyle=i<2?col:i>5?'#f4efe2':'#b98a55';ctx.fillRect(Math.round(a.x-dx*i-camR),Math.round(a.y-dy*i),1,1);}return;}
   const P=(i,o,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(a.x-dx*i-dy*o-camR),Math.round(a.y-dy*i+dx*o),1,1);};
   const P2=(i,o,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(a.x-dx*i-dy*o-camR),Math.round(a.y-dy*i+dx*o),2,2);};
+  if(id==='dark'){const x=Math.round(a.x-camR),y=Math.round(a.y);
+    circ(x,y,7,'rgba(160,112,255,.35)');circ(x,y,5,'#a070ff');circ(x,y,4,'#05020a');
+    for(let i=0;i<6;i++){const g=frame*.3+i*1.05;ctx.fillStyle=i%2?'#ffffff':'#ff9ad8';ctx.fillRect(Math.round(x+Math.cos(g)*6),Math.round(y+Math.sin(g)*3),1,1);}return;}
   if(id==='normal'){
     ctx.globalAlpha=.35;for(let i=0;i<24;i+=2)P2(i,-1,'#7dff8a');ctx.globalAlpha=1;
     for(let i=0;i<24;i++){P(i,0,i<4?'#e8ffe0':'#3fbf5a');P(i,1,'#2f9a4a');}

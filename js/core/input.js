@@ -6,6 +6,8 @@ const K={},P={};
 // 방향키·스페이스도 같은 동작 (e.code 기준이라 한글 입력 상태에서도 작동)
 const MAP={KeyA:'a',KeyD:'d',KeyW:'w',KeyQ:'q',KeyE:'e',ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',Space:'w'};
 const mouse={x:240,y:96};
+// 숫자 키 → 속성 칸 번호 (1~9, 0은 10번째)
+function digitSlot(code){const m=/^Digit([0-9])$/.exec(code);return m?(+m[1]||10):0;}
 function setElem(i){elem=((i%unlocked)+unlocked)%unlocked;const e=ELEM[elem];$('badge').textContent=e.name+' 화살';$('badge').style.color=e.col;$('bElem').style.color=e.col;$('bElem').textContent=e.name;
   if(p.bowCharging)p.bowChargeT=Math.min(p.bowChargeT,BOWFULL-1);}
 addEventListener('keydown',e=>{
@@ -15,10 +17,10 @@ addEventListener('keydown',e=>{
   if(state==='title'){if(!e.repeat){if(e.code==='Digit2'&&s2Unlocked())startSeason2();else if(e.code==='Digit3'&&s3Unlocked())startSeason3();else startGame();}return;}
   if(state==='ending')return; // 엔딩 연출 중에는 키 입력을 받지 않는다
   // 시즌 3 나무 위: 속성 바꾸기만 받는다 (R·이동은 무시, 활·검은 마우스/버튼)
-  if(state==='s3'){if(e.code==='KeyF'&&!e.repeat){setElem(elem+1);sfx('swap');}else{const d3=/^Digit([1-8])$/.exec(e.code);if(d3&&+d3[1]<=unlocked){setElem(+d3[1]-1);sfx('swap');}}return;}
+  if(state==='s3'){if(e.code==='KeyF'&&!e.repeat){setElem(elem+1);sfx('swap');}else{const n3=digitSlot(e.code);if(n3&&n3<=unlocked){setElem(n3-1);sfx('swap');}}return;}
   if(e.code==='KeyR'&&!e.repeat){restart();return;}
   if(e.code==='KeyF'&&!e.repeat){setElem(elem+1);sfx('swap');return;}
-  const dg=/^Digit([1-8])$/.exec(e.code);if(dg){if(+dg[1]<=unlocked){setElem(+dg[1]-1);sfx('swap');}return;}
+  const dg=digitSlot(e.code);if(dg){if(dg<=unlocked){setElem(dg-1);sfx('swap');}return;}
   if(k){if(!K[k]&&!e.repeat)P[k]=true;K[k]=true;}
 });
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=false;});

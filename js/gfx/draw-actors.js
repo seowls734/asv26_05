@@ -18,7 +18,14 @@ function drawPlayer(camR){
   if(full||p.giantT>14){const bx=Math.round(cx-camR)-2,by=py-30;
     ctx.fillStyle='#1a1226';ctx.fillRect(bx-1,by-1,6,31);ctx.fillStyle=frame%8<4?'#fff7d6':'#ffd34d';ctx.fillRect(bx,by,4,28);ctx.fillStyle='#ffffff';ctx.fillRect(bx+1,by+1,1,25);
     ctx.fillStyle='#7a4f2b';ctx.fillRect(bx-4,by+27,12,2);}
-  if(!(p.inv>0&&p.dashT<=0&&frame%8<4)){
+  // 어둠 차지: 기사가 검게 변하고 둘레에 사건의 지평선 / 그림자 변신: 반투명 그림자
+  const darkFull=p.bowCharging&&p.bowChargeT>=BOWFULL&&p.chargedCD<=0&&ELEM[elem].id==='dark';
+  if(darkFull)drawEventHorizon(cx-camR,p.y+p.h/2);
+  if(p.shadow>0||darkFull){
+    const s=PSPR[key];ctx.globalAlpha=darkFull?1:(p.shadow<40&&frame%6<3?.35:.7);ctx.drawImage(p.face>0?s.sr:s.sl,px,py);
+    if(p.shadow>0){ctx.globalAlpha=.5;ctx.fillStyle='#2a1840';ctx.fillRect(Math.round(cx-camR)-6,Math.round(p.y+p.h),12,1);}
+    ctx.fillStyle='#ff9ad8';ctx.globalAlpha=1;ctx.fillRect(px+(p.face>0?7:4),py+5,1,1);   // 붉은 눈빛
+  }else if(!(p.inv>0&&p.dashT<=0&&frame%8<4)){
     const s=PSPR[key];ctx.drawImage(p.face>0?s.r:s.l,px,py);
     if(p.charging&&p.chargeT>30&&frame%6<3){ctx.globalAlpha=.35;ctx.drawImage(p.face>0?s.wr:s.wl,px,py);ctx.globalAlpha=1;}
   }

@@ -3,7 +3,7 @@
 
 /* ================= combat ================= */
 function hurtPlayer(srcX){
-  if(p.inv>0||state!=='play')return;
+  if(p.inv>0||p.shadow>0||state!=='play')return;
   p.hp--;p.inv=70;shake=7;freeze=4;sfx('hurt');puff(p.x+5,p.y+7,10,'#ff7b6b',1.6);
   if(!p.riding){p.vx=(p.x+p.w/2<srcX?-1:1)*2.6;p.vy=-3.4;p.dashT=0;p.knockT=12;}
   if(p.hp<=0)die();
@@ -15,7 +15,7 @@ function hazardHit(){
   if(p.hp<=0){die();return;}
   p.x=lastSafe.x;p.y=lastSafe.y;p.vx=p.vy=0;p.inv=70;p.dashT=0;p.riding=false;
 }
-function isStuck(e){return e.frozen>0||e.shock>0||e.root>0||e.orb>0;}
+function isStuck(e){return e.frozen>0||e.shock>0||e.root>0||e.orb>0||e.drown>0||e.bh>0;}
 let bossHint=false;
 function dmgEnemy(e,n,kx,dot,pierce){
   if(e.dead)return;

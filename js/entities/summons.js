@@ -70,7 +70,9 @@ function updateSummons(){
       if(s.t%20===1&&s.i<s.cols.length){strike(s.cols[s.i]);s.i++;}
       if(s.i>=s.cols.length&&s.t>50)s.dead=true;
     }else if(s.type==='sun'){s.life--;if(s.life<=0){s.dead=true;puff(s.x,s.y,12,'#fff6c8',1.2,0,20);}}
-    else if(s.type==='burst'){s.life--;if(s.life<=0)s.dead=true;}
+    else if(s.type==='burst'||s.type==='bhburst'){s.life--;if(s.life<=0)s.dead=true;}
+    else if(s.type==='bh')updateBlackHole(s);
+    else if(s.type==='tsunami')updateTsunami(s);
     else if(s.type==='reward'){s.life--;s.y-=s.life>100?.5:0;if(frame%3===0)particles.push({x:s.x+(Math.random()-.5)*14,y:s.y+(Math.random()-.5)*14,vx:0,vy:-.4,life:16,max:16,c:'#ffd34d',g:0});if(s.life<=0)s.dead=true;}
     else if(s.type==='quake'){
       if(s.t<70){shake=Math.max(shake,5-s.t/18);if(frame%2===0){const x=cam+Math.random()*VW,c=Math.floor(x/TS),r=surfaceBelow(c,1);if(r>0)particles.push({x,y:r*TS,vx:(Math.random()-.5),vy:-1-Math.random()*1.5,life:22,max:22,c:Math.random()<.5?'#8e8a9e':'#c9925a',g:.08});}}

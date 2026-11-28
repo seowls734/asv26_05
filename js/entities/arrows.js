@@ -2,7 +2,7 @@
 // 모든 파일은 index.html의 <script> 순서대로 같은 전역 범위에서 실행됩니다.
 
 /* ================= arrows ================= */
-const CHG={normal:[6.4,.02],ice:[6.2,.04],fire:[4.6,0],elec:[7,.03],grass:[5.6,.05],light:[9,0],earth:[5.6,.07],wind:[6.2,0]};
+const CHG={normal:[6.4,.02],ice:[6.2,.04],fire:[4.6,0],elec:[7,.03],grass:[5.6,.05],light:[9,0],earth:[5.6,.07],wind:[6.2,0],dark:[3.2,0],water:[6,.05]};
 function normalSG(id){return id==='light'?[7,0]:id==='earth'?[5.2,.1]:id==='wind'?[8,0]:[5.6,.06];}
 function shoot(ang,charged){
   if(p.shootCD>0)return false;p.shootCD=(hasUp&&!charged)?8:14;
@@ -11,7 +11,9 @@ function shoot(ang,charged){
   if(charged&&id==='earth')startQuake();
   if(charged&&id==='wind'){sfx('screech');toast('독수리가 날아간다!',1000,true);}
   const cx=p.x+p.w/2,cy=p.y+6;
-  arrows.push({x:cx+Math.cos(ang)*6,y:cy+Math.sin(ang)*6,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,g,el:elem,charged,life:charged?(id==='wind'?220:160):110,stuck:0,hit:new Set(),mirror:null,up:hasUp&&!charged});
+  // 물 차지: 화살 대신 쓰나미가 화면을 휩쓴다
+  if(charged&&id==='water'){startTsunami();if(Math.abs(Math.cos(ang))>.05)p.face=Math.cos(ang)>0?1:-1;p.bowT=16;p.bowAng=ang;sfx('bowBig');return true;}
+  arrows.push({x:cx+Math.cos(ang)*6,y:cy+Math.sin(ang)*6,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,g,el:elem,charged,life:charged?(id==='wind'?220:id==='dark'?60:160):110,stuck:0,hit:new Set(),mirror:null,up:hasUp&&!charged});
   if(Math.abs(Math.cos(ang))>.05)p.face=Math.cos(ang)>0?1:-1;p.bowT=16;p.bowAng=ang;
   if(charged){sfx('bowBig');shake=Math.max(shake,3);puff(cx+Math.cos(ang)*10,cy+Math.sin(ang)*10,12,ELEM[elem].col,1.8,0,18);if(id==='fire')sfx('roar');}
   else sfx('bow');
@@ -41,6 +43,7 @@ function chargedImpact(a,tx,ty,c,enemy){
   else if(id==='light'){if(c==='*')activateCrystal(tx,ty);spawnSun(a.x-a.vx*.6,a.y-a.vy*.6);}
   else if(id==='normal'){puff(a.x,a.y,10,'#7dff8a',1.6,0,18);}
   else if(id==='earth'){spawnGeyser(a.x,ty);}
+  else if(id==='dark'){spawnBlackHole(a.x,a.y);}
 }
 function chargedEnemy(a,e){
   const id=ELEM[a.el].id;
@@ -52,6 +55,7 @@ function chargedEnemy(a,e){
     else spawnDrainTree(e);
   }
   else if(id==='earth'){dmgEnemy(e,1,0);spawnGeyser(e.x+e.w/2,Math.floor((e.y+e.h-1)/TS));}
+  else if(id==='dark'){spawnBlackHole(a.x,a.y);}
   else if(id==='light'){if(e.orb>0||(e.type==='boss'&&e.orbImm>0))return;e.orb=96;e.frozen=0;sfx('seal');puff(e.x+e.w/2,e.y+e.h/2,16,'#fff6c8',1.6,0,24);}
 }
 function lightBurst(e){
@@ -77,7 +81,7 @@ function updateArrows(){
   for(const a of arrows){
     if(a.dead)continue;
     if(a.stuck){a.stuck--;if(a.stuck<=0)a.dead=true;continue;}
-    a.life--;if(a.life<=0){a.dead=true;continue;}
+    a.life--;if(a.life<=0){a.dead=true;if(a.charged&&ELEM[a.el].id==='dark')spawnBlackHole(a.x,a.y);continue;}
     a.vy+=a.g;
     const id=ELEM[a.el].id,col=ELEM[a.el].col;hitElem=id;
     if(a.charged&&id==='wind'){
@@ -96,7 +100,7 @@ function updateArrows(){
       a.x+=a.vx/n;a.y+=a.vy/n;
       if(a.x<0||a.x>W*TS||a.y>VH+10||a.y<-60){a.dead=true;break;}
       for(const e of enemies){
-        if(e.dead||e.hidden||a.hit.has(e))continue;
+        if(e.dead||e.hidden||a.hit.has(e)||(id==='dark'&&!a.charged))continue;
         const pad=a.charged?4:2;
         if(a.x>e.x-pad&&a.x<e.x+e.w+pad&&a.y>e.y-pad&&a.y<e.y+e.h+pad){
           if(a.charged&&id==='normal'){a.hit.add(e);dmgEnemy(e,4,Math.sign(a.vx||1)*5);continue;}
@@ -140,6 +144,7 @@ function updateArrows(){
         }
         if(id==='wind'&&blk){tryPush(blk,Math.sign(a.vx)||1);a.dead=true;puff(a.x,a.y,10,'#b6f05a',1.6);break;}
         a.x-=a.vx/n;a.y-=a.vy/n;
+        if(id==='dark'&&!a.charged){becomeShadow(a.x,a.y);a.dead=true;break;}
         if(a.charged){chargedImpact(a,tx,ty,c);a.dead=id!=='normal';if(id==='normal')a.stuck=45;break;}
         const used=arrowTile(a,tx,ty,c);
         if(used&&id!=='light')a.dead=true;else a.stuck=id==='light'?480:45;
@@ -167,4 +172,5 @@ function arrowHitEnemy(e,a){
   else if(id==='elec'){e.shock=180;sfx('zap');}
   else if(id==='grass'){e.root=300;sfx('grow');}
   else if(id==='light'){puff(e.x+e.w/2,e.y+e.h/2,10,'#fff6c8',1.6);}
+  else if(id==='water'){if(!(e.type==='boss'&&e.slowImm>0))e.slow=180;sfx('splash');puff(e.x+e.w/2,e.y+e.h/2,10,'#4aa8ff',1.4,.08,18);}
 }

@@ -49,7 +49,7 @@ function loadLevel(i){
   rail=B.rail;
   cart=rail?{x:rail.x0*TS,y:rail.row*TS-12,w:22,h:12,vx:0,min:rail.x0*TS,max:(rail.x1+1)*TS-22}:null;
   Object.assign(p,{x:sx,y:sy,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,dashT:0,dashCD:0,canDash:true,slashT:0,slashCD:0,shootCD:0,bowT:0,bowAng:0,
-    charging:false,chargeT:0,giantT:0,bowCharging:false,bowChargeT:0,chargedCD:0,pushT:0,inv:0,knockT:0,boardCD:0,riding:false,keys:0,hitSet:new Set(),trail:[],target:null});
+    charging:false,chargeT:0,giantT:0,shadow:0,bowCharging:false,bowChargeT:0,chargedCD:0,pushT:0,inv:0,knockT:0,boardCD:0,riding:false,keys:0,hitSet:new Set(),trail:[],target:null});
   lastSafe={x:sx,y:sy};levelStartCoins=p.coins;
   gotCount=lvlIndex;applyAbilities();
   if(boss){const gl=links.find(l=>l.type==='bossgate');const gx=gl?gl.gates[0][0]:0;boss.gx=gx;boss.minX=(gx+1)*TS+4;boss.maxX=(gx+23)*TS-boss.w-4;boss.exitCol=gx+(lvl.exitCol||20);boss.chestCol=gx+11;boss.pools=[(gx+3)*TS+8,(gx+20)*TS+8];}
@@ -61,5 +61,5 @@ function loadLevel(i){
 function mkEnemy(type,x,y,sub){const d=sub&&MOBS[sub];const e=mkEnemyBase(d?d.base:type,x,y);
   if(d){e.sub=sub;e.def=d;e.w=d.w;e.h=d.h;e.hp=e.maxHp=d.hp;e.cd=60+(Math.random()*60|0);e.x=x+(e.type==='slime'?6:5)-d.w/2;if(e.type==='slime')e.y=y+8-d.h;}
   return e;}
-function mkEnemyBase(type,x,y){return type==='slime'?{type,x,y,w:12,h:8,vy:0,dir:-1,hp:3,maxHp:3,kvx:0,t:0,flash:0,frozen:0,burn:0,shock:0,root:0,orb:0}
-  :{type,x,y,w:10,h:6,hp:2,maxHp:2,kvx:0,t:Math.random()*200|0,flash:0,frozen:0,burn:0,shock:0,root:0,orb:0};}
+function mkEnemyBase(type,x,y){return type==='slime'?{type,x,y,w:12,h:8,vy:0,dir:-1,hp:3,maxHp:3,kvx:0,t:0,flash:0,frozen:0,burn:0,shock:0,root:0,orb:0,slow:0,drown:0,bh:0}
+  :{type,x,y,w:10,h:6,hp:2,maxHp:2,kvx:0,t:Math.random()*200|0,flash:0,frozen:0,burn:0,shock:0,root:0,orb:0,slow:0,drown:0,bh:0};}

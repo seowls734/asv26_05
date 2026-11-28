@@ -3,7 +3,8 @@
 
 /* ================= bosses ================= */
 let boss=null,bossHaz=[],hitElem=null;
-const REWARDS=['ice','fire','upgrade','elec','grass','light','earth','wind','charge'];
+// 시즌 1 보스 1-1~1-9, 1-10 골렘(없음), 시즌 2 2-1·2-2는 새 화살 (나머지 시즌 2 보스는 검 강화만)
+const REWARDS=['ice','fire','upgrade','elec','grass','light','earth','wind','charge',null,'dark','water'];
 const REWARDINFO={
  ice:['얼음 화살','맞은 적을 얼리고, 물과 용암을 굳혀요'],
  fire:['불 화살','덤불을 태우고 횃불과 등불을 켜요'],
@@ -13,7 +14,9 @@ const REWARDINFO={
  light:['빛 화살','거울에 반사되고 수정을 깨워요'],
  earth:['땅 화살','갈라진 바위를 부수고 적을 멀리 날려요'],
  wind:['바람 화살','풍차를 돌리고 돌 블록을 밀어내요'],
- charge:['활 차징','우클릭을 2초 누르면 속성마다 강력한 차지 화살!']};
+ charge:['활 차징','우클릭을 2초 누르면 속성마다 강력한 차지 화살!'],
+ dark:['어둠 화살','땅에 쏘면 3초 동안 그림자가 되어요. 차지하면 블랙홀!'],
+ water:['물 화살','맞은 적이 느려져요. 차지하면 쓰나미가 적을 가둬요!']};
 let gotCount=0,hasUp=false,canCh=false,weaponLv=0;
 // 무기 강화: Lv = 쓰러뜨린 보스 수
 const swordDmg=()=>Math.round((1+weaponLv*.2)*10)/10, giantDmg=()=>Math.round((3+weaponLv*.4)*10)/10;
@@ -38,7 +41,7 @@ const BOSSDEF={
 };
 function mkBoss(kind,cx,ty){const d=BOSSDEF[kind];
   return {type:'boss',kind,name:d.name,x:cx-d.w/2,y:ty+16-d.h,w:d.w,h:d.h,hp:d.hp,maxHp:d.hp,gy:ty+16,col:d.col,armor:!!d.armor,weak:d.weak||null,immune:d.immune||{},fly:!!d.fly,
-    state:'sleep',t:0,coreOpen:0,face:-1,frozen:0,burn:0,shock:0,root:0,orb:0,flash:0,kvx:0,vx:0,vy:0,air:false,phase:1,cool:60,freezeImm:0,shockImm:0,orbImm:0,aim:0,beamEnd:null,
+    state:'sleep',t:0,coreOpen:0,face:-1,frozen:0,burn:0,shock:0,root:0,orb:0,slow:0,slowImm:0,drown:0,drownImm:0,flash:0,kvx:0,vx:0,vy:0,air:false,phase:1,cool:60,freezeImm:0,shockImm:0,orbImm:0,aim:0,beamEnd:null,
     minX:0,maxX:9999,hidden:kind==='worm',alpha:1,hist:[],hops:0,sink:0,bite:0};}
 function bossBend(b){if(b.kind!=='golem')return 0;return (b.state==='recover'||b.state==='stagger'||b.state==='dying')?10:b.state==='slamUp'?-3:0;}
 function bossCore(b){return b.kind==='golem'?[b.x+b.w/2,b.y+30+bossBend(b)]:[b.x+b.w/2,b.y+b.h/2];}
@@ -214,8 +217,12 @@ function updateBoss(){
   if(b.orb>0){b.orb--;if(b.orb===0)lightBurst(b);}
   if(b.burn>0){b.burn--;if(frame%3===0)particles.push({x:b.x+Math.random()*b.w,y:b.y+Math.random()*b.h,vx:0,vy:-.8,life:14,max:14,c:Math.random()<.5?'#ff7a2a':'#ffd34d',g:-.01});if(b.burn%60===0){hitElem='fire';dmgEnemy(b,1,0,true);hitElem=null;}}
   if(b.coreOpen>0)b.coreOpen--;
+  // 물 화살: 슬로우 최대 2초 후 5초 면역 / 물 감옥 5초 (1초마다 1→2→4→8→16) 후 10초 면역
+  if(b.slowImm>0){b.slowImm--;b.slow=0;}else if(b.slow>0){if(b.slow>120)b.slow=120;b.slow--;if(b.slow===0)b.slowImm=300;}
+  if(b.drownImm>0)b.drownImm--;
+  if(b.drown>0){drownTick(b);if(b.drown===0)b.drownImm=600;}
   if(b.state==='dying'||b.state==='dead')return;
-  const paused=b.frozen>0||b.shock>0||b.orb>0;
+  const paused=b.frozen>0||b.shock>0||b.orb>0||b.drown>0||(b.slow>0&&frame%2===1);
   if(b.state==='wake'){if(b.fly)b.y+=(44-b.y)*.04;if(b.t>70){bossGo(b,'walk');b.cool=40;}}
   else if(!paused)BOSSAI[b.kind](b);
   if(!paused&&!b.hidden&&b.state!=='wake'&&overlap(b,p))hurtPlayer(b.x+b.w/2);
@@ -248,8 +255,14 @@ function updateBossHaz(){
 function openChest(it){
   it.opened=true;const r=REWARDS[lvlIndex];
   // 시즌 2 상자: 하트를 모두 채우고 동전 10개
-  if(lvl.season===2){gotCount=Math.max(gotCount,lvlIndex+1);applyAbilities();weaponToast(3200);p.hp=p.maxHp;p.coins+=10;flash=8;shake=4;sfx('solve');puff(it.x+7,it.y,30,'#ff9a8f',2,.02,40);
-    toast('하트를 모두 채웠다! 동전 +10',3000,true);if(boss){grid[8][boss.exitCol]='X';grid[9][boss.exitCol]='X';}return;}
+  // 시즌 2 상자: 검 강화 + 하트를 모두 채우고 동전 10개 (2-1·2-2는 새 화살도)
+  if(lvl.season===2){gotCount=Math.max(gotCount,lvlIndex+1);applyAbilities();p.hp=p.maxHp;p.coins+=10;flash=8;shake=4;sfx('solve');puff(it.x+7,it.y,30,'#ff9a8f',2,.02,40);
+    const ei2=r?ELEM.findIndex(e=>e.id===r):-1;
+    if(ei2>=0){setElem(ei2);summons.push({type:'reward',x:it.x+7,y:it.y-8,life:160,r,t:0});const [nm,desc]=REWARDINFO[r];
+      toast(nm+' 획득! '+desc,4200,true);setTimeout(()=>toast((TOUCH?'속성 버튼':'F 키나 '+((ei2+1)%10)+'번 키')+'로 '+nm+'을 고를 수 있어요',3000),4400);
+      setTimeout(()=>toast('하트를 모두 채웠다! 동전 +10',2400),7600);weaponToast(10200);}
+    else{toast('하트를 모두 채웠다! 동전 +10',3000,true);weaponToast(3200);}
+    if(boss){grid[8][boss.exitCol]='X';grid[9][boss.exitCol]='X';}return;}
   if(!r)return;
   gotCount=Math.max(gotCount,lvlIndex+1);applyAbilities();
   const ei=ELEM.findIndex(e=>e.id===r);if(ei>=0)setElem(ei);

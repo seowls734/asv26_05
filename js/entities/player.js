@@ -48,7 +48,7 @@ function updateAttack(){
 function bowAura(){
   const id=ELEM[elem].id,bx=p.x+p.w/2+Math.cos(p.bowAng)*5,by=p.y+6+Math.sin(p.bowAng)*5;
   if(frame%3)return;
-  const r=(a,b)=>a+Math.random()*(b-a);
+  const r=(a,b)=>a+Math.random()*(b-a),r_=r;
   if(id==='normal')particles.push({x:bx+r(-4,4),y:by+r(-6,6),vx:0,vy:.4,life:20,max:20,c:Math.random()<.6?'#4fae5a':'#9be07a',g:.02});
   else if(id==='ice')particles.push({x:bx+r(-6,6),y:by+r(-8,8),vx:0,vy:0,life:12,max:12,c:'#e6fbff',g:0});
   else if(id==='fire'){particles.push({x:bx+r(-4,4),y:by+r(-7,7),vx:r(-.2,.2),vy:-r(.6,1.4),life:16,max:16,c:Math.random()<.5?'#ff7a2a':'#ffd34d',g:-.01});}
@@ -56,6 +56,8 @@ function bowAura(){
   else if(id==='grass')particles.push({x:bx+r(-5,5),y:by+r(-7,7),vx:r(-.4,.4),vy:r(-.2,.4),life:24,max:24,c:Math.random()<.2?'#e85a8a':'#6fdc5a',g:.01});
   else if(id==='light')particles.push({x:bx+r(-8,8),y:by+r(-8,8),vx:0,vy:0,life:8,max:8,c:'#ffffff',g:0});
   else if(id==='earth')particles.push({x:bx+r(-5,5),y:by+r(-6,6),vx:r(-.3,.3),vy:r(0,.5),life:18,max:18,c:Math.random()<.5?'#8e8a9e':'#c9925a',g:.08});
+  else if(id==='dark'){for(let i=0;i<2;i++){const a=Math.random()*6.28,r=r_(16,24),cx=p.x+p.w/2,cy=p.y+p.h/2;particles.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:-Math.cos(a)*1.2-Math.sin(a)*1.4,vy:-Math.sin(a)*1.2+Math.cos(a)*1.4,life:12,max:12,c:Math.random()<.35?'#ffffff':'#a070ff',g:0});}}
+  else if(id==='water'){const a=frame*.2+Math.random()*6.28;particles.push({x:bx+Math.cos(a)*8,y:by+Math.sin(a)*8,vx:-Math.sin(a)*.8,vy:Math.cos(a)*.8+.2,life:14,max:14,c:Math.random()<.4?'#e6fbff':'#4aa8ff',g:.03});}
   else if(id==='wind'){const a=frame*.25+Math.random()*6.28;particles.push({x:bx+Math.cos(a)*9,y:by+Math.sin(a)*9,vx:-Math.sin(a)*1.2,vy:Math.cos(a)*1.2,life:10,max:10,c:Math.random()<.5?'#b6f05a':'#e2ffa8',g:0});}
 }
 function updatePlayer(){
@@ -64,6 +66,7 @@ function updatePlayer(){
   if(p.boardCD>0)p.boardCD--;if(p.slashT>0)p.slashT--;if(p.knockT>0)p.knockT--;
   if(P.w)p.jumpBuf=7;else if(p.jumpBuf>0)p.jumpBuf--;
   for(const t of p.trail)t.life--;p.trail=p.trail.filter(t=>t.life>0);
+  updateShadow();
   updateAttack();
 
   if(p.riding&&cart){
@@ -77,7 +80,7 @@ function updatePlayer(){
   if(P.q&&p.dashCD<=0&&p.canDash&&p.knockT<=0){p.dashT=10;p.dashCD=36;if(!p.onGround)p.canDash=false;p.inv=Math.max(p.inv,12);p.vy=0;sfx('dash');puff(p.x+5,p.y+12,6,'#c9c2dc',1,0,14);}
   if(p.dashT>0){p.dashT--;p.vx=p.face*4.6;p.vy=0;if(frame%2===0)p.trail.push({x:p.x,y:p.y,face:p.face,life:10});}
   else{
-    if(p.knockT<=0){if(ax&&!p.bowCharging&&p.bowT<=0)p.face=ax;p.vx+=(ax*1.7*slow-p.vx)*(p.onGround?.35:.2);}else p.vx*=.92;
+    if(p.knockT<=0){if(ax&&!p.bowCharging&&p.bowT<=0)p.face=ax;p.vx+=(ax*1.7*slow*(p.shadow>0?1.5:1)-p.vx)*(p.onGround?.35:.2);}else p.vx*=.92;
     p.vy=Math.min(p.vy+.36,7);
     p.jumpT=(p.jumpT||0)+1;
     if(!K.w&&p.vy<0&&p.jumpT>10)p.vy+=.35;
@@ -122,7 +125,10 @@ function touchingHazard(){
 function updateEnemies(){
   for(const e of enemies){
     if(e.dead||e.type==='boss')continue;e.t++;if(e.flash>0)e.flash--;
-    if(e.frozen>0)e.frozen--;if(e.root>0)e.root--;
+    if(e.frozen>0)e.frozen--;if(e.root>0)e.root--;if(e.bh>0)e.bh--;
+    if(e.drown>0){drownTick(e);if(e.dead)continue;}
+    // 물 화살 슬로우: 행동을 한 프레임 걸러 한 번만
+    if(e.slow>0){e.slow--;if(frame%2===1){if(e.flash>0)e.flash--;continue;}}
     if(e.orb>0){e.orb--;if(e.orb%8===0)particles.push({x:e.x+e.w/2+(Math.random()-.5)*24,y:e.y+e.h/2+(Math.random()-.5)*24,vx:0,vy:0,life:8,max:8,c:'#ffffff',g:0});if(e.orb===0){lightBurst(e);if(e.dead)continue;}}
     if(e.burn>0){e.burn--;if(frame%3===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+Math.random()*e.h,vx:0,vy:-.7,life:14,max:14,c:Math.random()<.5?'#ff7a2a':'#ffd34d',g:-.01});if(e.burn%60===0)dmgEnemy(e,1,0,true);}
     if(e.dead)continue;
@@ -164,7 +170,7 @@ function updateEnemies(){
       else{e.x+=Math.sin(e.t*.02)*.6;e.y+=Math.sin(e.t*.05)*.3;}
       e.x+=e.kvx;e.kvx*=.85;e.y+=Math.sin(e.t*.15)*.5;e.y=Math.max(18,Math.min(150,e.y));
     }else{e.x+=e.kvx;e.kvx*=.8;}
-    if(overlap(e,p)&&p.dashT<=0&&!(e.frozen>0)&&!(e.shock>0)&&!(e.orb>0))hurtPlayer(e.x+e.w/2);
+    if(overlap(e,p)&&p.dashT<=0&&!isStuck(e))hurtPlayer(e.x+e.w/2);
   }
 }
 function updateCoins(){
