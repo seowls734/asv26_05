@@ -88,7 +88,7 @@ function updatePlayer(){
   if(p.jumpBuf>0&&p.coyote>0&&p.dashT<=0){p.vy=-6.5;p.jumpT=0;p.jumpBuf=0;p.coyote=0;sfx('jump');puff(p.x+5,p.y+14,5,'#c9c2dc',.8,0,12);}
 
   const prevBottom=p.y+p.h,fallV=p.vy;
-  const r=moveBody(p,p.vx,p.vy);
+  const r=moveBody(p,p.vx,p.vy,p.shadow>0);
   if(r.ground){if(!p.onGround&&fallV>3.5)puff(p.x+5,p.y+14,5,'#c9c2dc',.9,0,12);p.vy=0;p.onGround=true;p.coyote=6;p.canDash=true;}
   else{p.onGround=false;if(p.coyote>0)p.coyote--;}
   if(r.hitY&&p.vy<0)p.vy=0;
@@ -130,7 +130,7 @@ function updateEnemies(){
     // 물 화살 슬로우: 행동을 한 프레임 걸러 한 번만
     if(e.slow>0){e.slow--;if(frame%2===1){if(e.flash>0)e.flash--;continue;}}
     if(e.orb>0){e.orb--;if(e.orb%8===0)particles.push({x:e.x+e.w/2+(Math.random()-.5)*24,y:e.y+e.h/2+(Math.random()-.5)*24,vx:0,vy:0,life:8,max:8,c:'#ffffff',g:0});if(e.orb===0){lightBurst(e);if(e.dead)continue;}}
-    if(e.burn>0){e.burn--;if(frame%3===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+Math.random()*e.h,vx:0,vy:-.7,life:14,max:14,c:Math.random()<.5?'#ff7a2a':'#ffd34d',g:-.01});if(e.burn%60===0)dmgEnemy(e,1,0,true);}
+    if(e.burn>0){e.burn--;if(frame%3===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+Math.random()*e.h,vx:0,vy:-.7,life:14,max:14,c:Math.random()<.5?'#ff7a2a':'#ffd34d',g:-.01});if(e.burn%60===0){hitElem='fire';dmgEnemy(e,1,0,true);hitElem=null;}}
     if(e.dead)continue;
     if(e.shock>0){e.shock--;if(frame%5===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+Math.random()*e.h,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,life:6,max:6,c:'#ffe14d',g:0});if(e.shock%60===0)dmgEnemy(e,1,0,true);}
     if(e.dead)continue;

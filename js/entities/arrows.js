@@ -100,9 +100,10 @@ function updateArrows(){
       a.x+=a.vx/n;a.y+=a.vy/n;
       if(a.x<0||a.x>W*TS||a.y>VH+10||a.y<-60){a.dead=true;break;}
       for(const e of enemies){
-        if(e.dead||e.hidden||a.hit.has(e)||(id==='dark'&&!a.charged))continue;
+        if(e.dead||e.hidden||a.hit.has(e))continue;
         const pad=a.charged?4:2;
         if(a.x>e.x-pad&&a.x<e.x+e.w+pad&&a.y>e.y-pad&&a.y<e.y+e.h+pad){
+          if(id==='dark'&&!a.charged){a.hit.add(e);dmgEnemy(e,2,0);puff(e.x+e.w/2,e.y+e.h/2,8,'#a070ff',1.4,0,16);continue;}
           if(a.charged&&id==='normal'){a.hit.add(e);dmgEnemy(e,4,Math.sign(a.vx||1)*5);continue;}
           if(a.charged){chargedEnemy(a,e);a.dead=true;break outer;}
           arrowHitEnemy(e,a);a.dead=true;break outer;
@@ -130,6 +131,7 @@ function updateArrows(){
       }
       if(c==='w'||c==='l'){
         if(id==='ice')freezeLiquid(tx,ty,a.charged?5:2,c);
+        else if(id==='grass'&&c==='w')grassBridge(tx,ty);
         else if(c==='l'){puff(a.x,ty*TS+2,8,'#ff8a2a',1.2,-.04,18);sfx('fizz');}
         else if(a.charged)chargedImpact(a,tx,ty,c);
         else{puff(a.x,ty*TS+2,6,id==='elec'?'#ffe14d':'#8fd6ff',1.2,.08,18);sfx('splash');}

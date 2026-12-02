@@ -30,6 +30,15 @@ function growTree(tx,ty,big){
     else cells.push([tx,row,'y']);}
   trees.push({cells,i:0,t:0});sfx('grow');puff(tx*TS+8,ty*TS,big?24:14,'#6fdc5a',1.6);return true;
 }
+// 풀 화살이 물을 빨아들여 수면을 나무 다리로 바꾼다 (맞은 곳에서 양옆으로 퍼짐)
+function grassBridge(tx,ty){
+  let y=ty;while(y>0&&grid[y-1][tx]==='w')y--;
+  let n=0;
+  for(const d of [-1,1])for(let k=d>0?1:0;;k++){const x=tx+d*k;if(cell(x,y)!=='w'||cell(x,y-1)==='w')break;fx.push({type:'plankQ',tx:x,ty:y,t:2+k*4});n++;}
+  if(n){sfx('grow');puff(tx*TS+8,y*TS+4,14,'#8fd6ff',1.4,-.06,24);puff(tx*TS+8,y*TS+4,10,'#6fdc5a',1.4,-.03,24);
+    if(!plankHint){plankHint=true;toast('풀 화살이 물을 빨아들여 나무 다리가 자랐다!',2000,true);}}
+}
+let plankHint=false;
 function lightLantern(tx,ty){const l=lanterns.find(l=>l.tx===tx&&l.ty===ty);if(!l||l.lit)return false;l.lit=true;sfx('light');puff(tx*TS+8,ty*TS+4,14,'#fff6c8',1.4,0,26);return true;}
 function surfaceBelow(c,r){if(c<0||c>=W)return -1;for(let y=Math.max(0,r);y<ROWS;y++)if(solid(c,y))return y;return -1;}
 function iceSpikes(hx,fromRow){
@@ -88,6 +97,7 @@ function updateWorld(){
     else if(f.type==='spikeQ'&&f.t<=0)raiseSpike(f.tx,f.ty);
     else if(f.type==='spike'&&f.t<=0&&cell(f.tx,f.ty)==='A'){grid[f.ty][f.tx]='.';puff(f.tx*TS+8,f.ty*TS+8,6,'#e6fbff',1.4,.08,18);}
     else if(f.type==='bridgeQ'&&f.t<=0&&cell(f.tx,f.ty)==='.'){grid[f.ty][f.tx]='=';puff(f.tx*TS+8,f.ty*TS+2,5,'#d39a5a',1,.05,16);sfx('push');}
+    else if(f.type==='plankQ'&&f.t<=0&&cell(f.tx,f.ty)==='w'){grid[f.ty][f.tx]='=';puff(f.tx*TS+8,f.ty*TS+4,5,'#d39a5a',1,-.03,16);puff(f.tx*TS+8,f.ty*TS+2,3,'#6fdc5a',.8,-.04,14);}
     else if(f.type==='shadowQ'&&f.t<=0&&cell(f.tx,f.ty)==='%'){grid[f.ty][f.tx]='.';puff(f.tx*TS+8,f.ty*TS+8,8,'#7a4ab8',1.2,-.03,26);}
   }
   fx=fx.filter(f=>f.t>0||(f.type==='spike'&&false));

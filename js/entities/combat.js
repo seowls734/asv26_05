@@ -16,9 +16,11 @@ function hazardHit(){
   p.x=lastSafe.x;p.y=lastSafe.y;p.vx=p.vy=0;p.inv=70;p.dashT=0;p.riding=false;
 }
 function isStuck(e){return e.frozen>0||e.shock>0||e.root>0||e.orb>0||e.drown>0||e.bh>0;}
-let bossHint=false;
+let bossHint=false,rootFireHint=false;
 function dmgEnemy(e,n,kx,dot,pierce){
   if(e.dead)return;
+  // 풀로 묶인 적을 불로 태우면 대미지 2배
+  if(hitElem==='fire'&&e.root>0){n*=2;if(!dot)puff(e.x+e.w/2,e.y+e.h/2,10,'#ff9a2a',1.8,-.04,18);if(!rootFireHint){rootFireHint=true;toast('묶인 적이 활활 탄다! 불 대미지 2배',1800,true);}}
   if(e.type==='boss'){
     if(e.state==='sleep'||e.state==='dying'||e.state==='dead'||e.hidden)return;
     const [cx,cy]=bossCore(e);

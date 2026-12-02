@@ -6,13 +6,16 @@ const SHADOW_T=180,BH_HOLD=300,BH_COLLAPSE=30,BH_R=96,BH_BOOM_R=64;
 let shadowHint=false,bhHint=false,waveHint=false;
 // 일반 어둠 화살이 땅·벽에 꽂히면 3초 동안 그림자가 된다 (무적, 빠름)
 function becomeShadow(x,y){
-  const fresh=!(p.shadow>0);p.shadow=SHADOW_T;
+  const fresh=!(p.shadow>0);p.shadow=SHADOW_T;if(fresh)p.shadowSafe={x:p.x,y:p.y};
   sfx('fizz');puff(x,y,10,'#a070ff',1.4,0,20);puff(p.x+p.w/2,p.y+p.h/2,16,'#2a1840',1.6,-.02,24);
-  if(fresh&&!shadowHint){shadowHint=true;toast('그림자가 되었다! 3초 동안 적에게 다치지 않고 빨리 움직여요',2400,true);}
+  if(fresh&&!shadowHint){shadowHint=true;toast('그림자가 되었다! 3초 동안 무적, 빠르게 움직이고 벽도 통과해요',2400,true);}
 }
 function updateShadow(){
   if(!(p.shadow>0))return;
+  if(!bodyInSolid(p))p.shadowSafe={x:p.x,y:p.y};
   p.shadow--;
+  // 그림자가 풀릴 때 벽 속이면 마지막으로 비어 있던 자리로 빠져나온다
+  if(p.shadow===0&&bodyInSolid(p)&&p.shadowSafe){p.x=p.shadowSafe.x;p.y=p.shadowSafe.y;p.vx=0;}
   if(frame%2===0)particles.push({x:p.x+Math.random()*p.w,y:p.y+p.h-Math.random()*p.h,vx:-p.vx*.2,vy:-.3-Math.random()*.4,life:16,max:16,c:Math.random()<.5?'#2a1840':'#6a4aa8',g:-.01});
   if(p.shadow===0){puff(p.x+p.w/2,p.y+p.h/2,12,'#a070ff',1.4,0,18);sfx('swap');}
 }
