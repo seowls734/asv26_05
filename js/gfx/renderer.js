@@ -22,7 +22,9 @@ function draw(){
   drawDrainTrees(camR);
   drawGolem(camR);drawPlayer(camR);drawCart(camR);
   for(const e of enemies)if(!e.dead&&e.type!=='boss')drawEnemy(e,camR);
-  if(boss)drawBoss(boss,camR);
+  if(twins)for(const t of twins)drawBoss(t,camR);else if(boss)drawBoss(boss,camR);
+  // 쌍둥이 보스: 머리 위에 각자 작은 체력 바
+  if(twins)for(const t of twins){if(t.dead||t.state==='sleep')continue;const x=Math.round(t.x+t.w/2-14-camR),y=Math.round(t.y-8);ctx.fillStyle='#120f1c';ctx.fillRect(x-1,y-1,30,4);ctx.fillStyle='#3a3448';ctx.fillRect(x,y,28,2);ctx.fillStyle=t.phase===2?'#ff4a3a':t.col;ctx.fillRect(x,y,Math.max(0,Math.round(28*t.hp/t.maxHp)),2);}
   drawBossHaz(camR);
   for(const q of particles){if(q.kind)continue;ctx.globalAlpha=Math.max(0,Math.min(1,q.life/q.max*1.5));ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x-camR),Math.round(q.y),1,1);}
   ctx.globalAlpha=1;
@@ -62,5 +64,7 @@ function draw(){
    const k=1-p.chargedCD/CHARGED_CD;ctx.fillStyle=p.chargedCD>0?'#4a4266':(frame%30<15?ELEM[elem].col:'#ffffff');ctx.fillRect(bx+1,by+1,Math.round(bw*k),1);}
   if(p.riding){ctx.fillStyle='rgba(18,15,28,.7)';ctx.fillRect(VW-46,15,40,9);txt('E',VW-42,17,'#ffd34d');ctx.fillStyle='#ece7f5';ctx.fillRect(VW-36,19,3,1);ctx.fillRect(VW-30,17,1,5);ctx.fillRect(VW-30,17,5,1);ctx.fillRect(VW-26,17,1,5);ctx.fillRect(VW-30,21,5,1);}
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+fade+')';ctx.fillRect(0,0,VW,VH);}
-  if(boss&&boss.state!=='sleep'&&boss.state!=='dead'){const fl=$('bfill');fl.style.width=(100*boss.hp/boss.maxHp)+'%';fl.classList.toggle('open',boss.coreOpen>0);}
+  if(twins&&twins.some(t=>t.state!=='sleep'&&!t.dead)){const fl=$('bfill');let h=0,m=0;for(const t of twins){h+=t.dead?0:t.hp;m+=t.maxHp;}fl.style.width=(100*h/m)+'%';fl.classList.remove('open');
+    const nm=twins.map(t=>t.name).join(' · ');if($('bname').textContent!==nm)$('bname').textContent=nm;}
+  else if(boss&&boss.state!=='sleep'&&boss.state!=='dead'){const fl=$('bfill');fl.style.width=(100*boss.hp/boss.maxHp)+'%';fl.classList.toggle('open',boss.coreOpen>0);}
 }

@@ -12,7 +12,7 @@ function drawDark(camR){
   for(const a of arrows){const id=ELEM[a.el].id;if(id==='light')L(a.x,a.y,a.stuck?60*Math.min(1,a.stuck/60):40);else if(a.charged)L(a.x,a.y,30,.8);else if(id==='fire'||id==='elec')L(a.x,a.y,18,.7);}
   for(const f of fx)if(f.type==='burn')L(f.tx*TS+8,f.ty*TS+8,36,.9);
   for(const s of summons)if(s.type==='geyser'&&s.t<70)L(s.x,s.gy-40,70,.95);
-  if(boss&&!boss.hidden&&boss.state!=='sleep'&&boss.state!=='dead')L(boss.x+boss.w/2,boss.y+boss.h/2,38,.75);
+  for(const bb of twins||[boss])if(bb&&!bb.hidden&&bb.state!=='sleep'&&bb.state!=='dead')L(bb.x+bb.w/2,bb.y+bb.h/2,38,.75);
   for(const h of bossHaz)if(h.kind==='proj')L(h.x+h.w/2,h.y+h.h/2,12,.7);else if(h.kind==='spike'&&h.warn<=0)L(h.x+6,h.gy-12,20,.7);
   for(const it of items)if(it.type==='chest')L(it.x+7,it.y+4,30,.8);
   for(const s of summons){if(s.type==='sun')L(s.x,s.y,140*(s.life<120?s.life/120:1));else if(s.type==='burst')L(s.x,s.y,96*s.life/22);else if(s.type==='dragon'){L(s.x,s.y,46,.8);if(s.phase==='breath'){L(s.hx,s.gy-12,84,.95);L(s.x+s.dir*32,s.y-5,30,.9);}}}

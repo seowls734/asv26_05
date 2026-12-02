@@ -53,6 +53,8 @@ function loadLevel(i){
   lastSafe={x:sx,y:sy};levelStartCoins=p.coins;
   gotCount=lvlIndex;applyAbilities();
   if(boss){const gl=links.find(l=>l.type==='bossgate');const gx=gl?gl.gates[0][0]:0;boss.gx=gx;boss.minX=(gx+1)*TS+4;boss.maxX=(gx+23)*TS-boss.w-4;boss.exitCol=gx+(lvl.exitCol||20);boss.chestCol=gx+11;boss.pools=[(gx+3)*TS+8,(gx+20)*TS+8];}
+  twins=null;
+  if(boss&&lvl.twin){const t=mkBoss(lvl.twin,boss.x+boss.w/2-6*TS,boss.gy-16);for(const k of ['gx','minX','exitCol','chestCol','pools'])t[k]=boss[k];t.maxX=boss.maxX+boss.w-t.w;t.coolOff=90;enemies.push(t);twins=[boss,t];}
   screenEl.classList.remove('bossfight');$('bossbar').hidden=true;
   cam=Math.max(0,Math.min(W*TS-VW,p.x-VW/2));
   $('stage').textContent=lvl.code+' · '+lvl.name;

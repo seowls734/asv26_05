@@ -20,6 +20,23 @@ function ecEvolve(b){
   toast(b.name+'이(가) '+nb.name+'(으)로 진화했다!',2800,true);
 }
 
+// 쌍둥이 중 하나가 쓰러짐: 남은 쪽이 계속 싸운다. 둘 다 쓰러지면 진화하거나(일식·월식) 출구가 열린다(개기식)
+function ecTwinDown(b){
+  b.state='dead';b.dead=true;bossHaz=bossHaz.filter(h=>h.own!==b);
+  puff(b.x+b.w/2,b.y+b.h/2,40,b.col,2.6,0,40);flash=8;sfx('boom');
+  const live=twins.filter(t=>!t.dead);
+  if(live.length){toast(b.name+'이(가) 쓰러졌다! 남은 건 '+live[0].name,2200,true);return;}
+  if(BOSSDEF[b.kind].evolve){
+    bossHaz=[];const old=twins;twins=old.map(o=>{const nb=mkBoss(BOSSDEF[o.kind].evolve,o.x+o.w/2,o.gy-16);
+      for(const k of ['gx','minX','exitCol','chestCol','pools'])nb[k]=o[k];nb.maxX=o.maxX+o.w-nb.w;nb.face=o.face;nb.coolOff=o.coolOff;bossGo(nb,'wake');enemies.push(nb);
+      puff(nb.x+nb.w/2,nb.y+nb.h/2,40,nb.kind==='s3sun'?'#ffd34d':'#ff4a3a',2.8,0,40);return nb;});
+    boss=twins[0];flash=14;shake=14;freeze=Math.max(freeze,6);sfx('roar');
+    toast('일식과 월식이 개기식으로 진화했다!',3000,true);return;}
+  // 개기일식·개기월식 둘 다 쓰러짐 → 시즌 3 클리어 출구
+  sfx('solve');flash=10;bossHaz=[];screenEl.classList.remove('bossfight');$('bossbar').hidden=true;
+  for(const e of enemies)if(!e.dead&&e.type!=='boss'){e.dead=true;puff(e.x+e.w/2,e.y+e.h/2,8,'#ffffff',1.2);}
+  grid[8][b.exitCol]='X';grid[9][b.exitCol]='X';setTimeout(()=>toast('개기일식과 개기월식을 쓰러뜨렸다! 빛나는 출구로 가자',3000,true),400);
+}
 // 앞쪽 무기 판정 (reach: 몸 앞 길이). big이면 하트 2칸
 function ecSwing(b,reach,big){
   const bc=b.x+b.w/2,hb={x:b.face>0?b.x+b.w-6:b.x+6-reach,y:b.y+2,w:reach,h:b.h-2};
@@ -52,10 +69,10 @@ function ecShade(dir,delay,spd){
 function ecBoomer(b,high,delay){
   const dir=b.face,y=high?b.gy-40:b.gy-16;
   ecHaz({x:b.x+b.w/2-5,y,w:10,h:14,dir,out:0,go:0,delay,
-    upd(h){if(h.t<h.delay){h.x=boss.x+boss.w/2-5+boss.face*16;h.dir=boss.face;return;}
+    upd(h){const bb=h.own;if(h.t<h.delay){h.x=bb.x+bb.w/2-5+bb.face*16;h.dir=bb.face;return;}
       if(h.t===h.delay){sfx('slash');h.sx=h.x;}
       if(!h.out){h.x+=h.dir*3.8;if(Math.abs(h.x-h.sx)>170||h.x<ecL()-10||h.x>ecR()+10){h.out=1;h.dir=-h.dir;}}
-      else{h.x+=h.dir*3.8;const bc=boss.x+boss.w/2;if((bc-(h.x+5))*h.dir<=0||h.t>400)h.dead=true;}},
+      else{h.x+=h.dir*3.8;const bc=bb.x+bb.w/2;if((bc-(h.x+5))*h.dir<=0||h.t>400)h.dead=true;}},
     hurt(h){return h.t>=h.delay&&overlap(h,p);},drw:(h,c)=>ecDrawCrescent(h,c)});
 }
 // 월광 광선: 바라보는 쪽 한 방향 (low: 점프로, high: 서서)

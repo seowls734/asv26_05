@@ -2,7 +2,7 @@
 // 모든 파일은 index.html의 <script> 순서대로 같은 전역 범위에서 실행됩니다.
 
 /* ================= bosses ================= */
-let boss=null,bossHaz=[],hitElem=null;
+let boss=null,bossHaz=[],hitElem=null,twins=null;   // twins: 두 보스가 함께 싸울 때 [보스, 보스]
 // 시즌 1 보스 1-1~1-9, 1-10 골렘(없음), 시즌 2 2-1·2-2는 새 화살 (나머지 시즌 2 보스는 검 강화만)
 const REWARDS=['ice','fire','upgrade','elec','grass','light','earth','wind','charge',null,'dark','water'];
 const REWARDINFO={
@@ -186,7 +186,14 @@ const BOSSAI={
 };
 
 function updateBoss(){
-  const b=boss;if(!b||b.state==='dead')return;
+  if(!twins){updateBossOne(boss);return;}
+  for(const t of twins.slice()){boss=t;updateBossOne(t);}
+  if(twins)boss=twins.find(t=>!t.dead)||twins[0];
+  // 쌍둥이가 서로 겹치지 않게 살짝 밀어낸다 (땅에 있고 걸을 때만)
+  if(twins&&twins.length===2){const [a,c]=twins;if(!a.dead&&!c.dead&&a.state==='walk'&&c.state==='walk'){const d=(c.x+c.w/2)-(a.x+a.w/2);if(Math.abs(d)<30){const s=d<0?-1:1;a.x-=s;c.x+=s;clampB(a);clampB(c);}}}
+}
+function updateBossOne(b){
+  if(!b||b.state==='dead')return;
   if(b.state==='sleep'){
     if(p.x>(b.gx+3)*TS&&state==='play'){bossGo(b,'wake');const L=links.find(l=>l.type==='bossgate');if(L)L.open=false;sfx('gate');sfx('roar');shake=10;
       toast(b.name+' 등장!',2200,true);screenEl.classList.add('bossfight');$('bossbar').hidden=false;$('bname').textContent=b.name;}
@@ -198,6 +205,7 @@ function updateBoss(){
     if(b.t%5===0)puff(b.x+Math.random()*b.w,b.y+Math.random()*b.h,10,Math.random()<.4?b.col:'#ffffff',1.8,.1,30);
     if(b.fly&&b.y<b.gy-b.h)b.y+=1.5;
     if(b.t===60){flash=8;sfx('boom');}
+    if(b.t>=120&&twins&&twins.includes(b)){ecTwinDown(b);return;}
     if(b.t>=120&&BOSSDEF[b.kind].evolve){ecEvolve(b);return;}
     if(b.t>=120){b.state='dead';b.dead=true;const [cx,cy]=bossCore(b);puff(cx,cy,40,b.col,2.6,0,40);sfx('solve');flash=10;bossHaz=[];
       screenEl.classList.remove('bossfight');$('bossbar').hidden=true;
@@ -224,7 +232,7 @@ function updateBoss(){
   if(b.drown>0){drownTick(b);if(b.drown===0)b.drownImm=600;}
   if(b.state==='dying'||b.state==='dead')return;
   const paused=b.frozen>0||b.shock>0||b.orb>0||b.drown>0||(b.slow>0&&frame%2===1);
-  if(b.state==='wake'){if(b.fly)b.y+=(44-b.y)*.04;if(b.t>70){bossGo(b,'walk');b.cool=40;}}
+  if(b.state==='wake'){if(b.fly)b.y+=(44-b.y)*.04;if(b.t>70){bossGo(b,'walk');b.cool=40+(b.coolOff||0);}}
   else if(!paused)BOSSAI[b.kind](b);
   if(!paused&&!b.hidden&&b.state!=='wake'&&overlap(b,p))hurtPlayer(b.x+b.w/2);
 }

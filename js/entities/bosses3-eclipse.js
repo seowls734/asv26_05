@@ -8,7 +8,7 @@ Object.assign(BOSSDEF,{
  s3moon:{name:'개기월식',w:32,h:44,hp:1440,col:'#8ab8ff',weak:{fire:2}}});
 
 const EC_NOVA_EVERY=1320,EC_NOVA_CHARGE=240;   // 슈퍼노바: 약 22초마다, 4초 모은다
-function ecHaz(o){bossHaz.push(Object.assign({kind:'custom',t:0,x:0,y:0,w:0,h:0},o));}
+function ecHaz(o){bossHaz.push(Object.assign({kind:'custom',t:0,x:0,y:0,w:0,h:0,own:boss},o));}
 const ecL=()=>boss?boss.minX:0, ecR=()=>boss?boss.maxX+boss.w:VW;
 const ecIn=(h,a,b)=>h.t>a&&h.t<=b;
 // 큰 넉백 발차기 (앞 20px)
@@ -66,7 +66,7 @@ function ecFirePillar(x,delay){
 // 7) 슈퍼노바 (화면 전체)
 function ecNova(b){
   ecHaz({nodmg:true,cx:b.x+b.w/2,cy:b.y+b.h/2,charge:EC_NOVA_CHARGE,
-    upd(h){if(!boss||boss.state==='dying'){h.dead=true;return;}h.cx=boss.x+boss.w/2;h.cy=boss.y+boss.h/2;
+    upd(h){const bb=h.own;if(!bb||bb.dead||bb.state==='dying'){h.dead=true;return;}h.cx=bb.x+bb.w/2;h.cy=bb.y+bb.h/2;
       if(h.t<h.charge){if(h.t%60===0)sfx('charged');if(h.t>h.charge-60&&h.t%6===0)shake=Math.max(shake,2);
         const a=Math.random()*6.28,r=60+Math.random()*60;particles.push({x:h.cx+Math.cos(a)*r,y:h.cy+Math.sin(a)*r,vx:-Math.cos(a)*3,vy:-Math.sin(a)*3,life:20,max:20,c:Math.random()<.5?'#ffffff':'#ffd34d',g:0});}
       if(h.t===h.charge){flash=12;shake=14;freeze=Math.max(freeze,4);sfx('boom');sfx('roar');
@@ -78,7 +78,7 @@ function ecNova(b){
 // 1) 냉기 뿜기 (앞쪽 부채꼴, 닿는 동안 느려지고 피해)
 function ecFrost(b){
   ecHaz({nodmg:false,warn:18,dur:72,
-    upd(h){const bb=boss;h.dir=bb.face;h.mx=bb.x+bb.w/2+bb.face*14;h.my=bb.y+16;
+    upd(h){const bb=h.own;h.dir=bb.face;h.mx=bb.x+bb.w/2+bb.face*14;h.my=bb.y+16;
       if(h.t>h.warn){if(h.t%8===0)sfx('freeze');for(let i=0;i<3;i++){const a=(Math.random()-.5)*.8,v=2.4+Math.random()*1.6;particles.push({x:h.mx,y:h.my,vx:Math.cos(a)*v*h.dir,vy:Math.sin(a)*v+.3,life:30,max:30,c:Math.random()<.5?'#e6fbff':'#8fd6ff',g:.02});}}
       if(h.t>h.warn+h.dur)h.dead=true;},
     hurt(h){if(!ecIn(h,h.warn,h.warn+h.dur))return false;const dx=(PX()-h.mx)*h.dir,dy=PY()-h.my;
@@ -89,14 +89,14 @@ function ecFrost(b){
 function ecCrescent(b,high,delay){
   const dir=b.face,y=high?b.gy-40:b.gy-16;
   ecHaz({x:b.x+b.w/2-5,y,w:10,h:14,vx:dir*3.2,dir,delay,
-    upd(h){if(h.t<h.delay){h.x=boss.x+boss.w/2-5+boss.face*16;return;}if(h.t===h.delay)sfx('slash');h.x+=h.vx;if(h.x<ecL()-20||h.x>ecR()+20)h.dead=true;},
+    upd(h){const bb=h.own;if(h.t<h.delay){h.x=bb.x+bb.w/2-5+bb.face*16;return;}if(h.t===h.delay)sfx('slash');h.x+=h.vx;if(h.x<ecL()-20||h.x>ecR()+20)h.dead=true;},
     hurt(h){return h.t>=h.delay&&overlap(h,p);},drw:(h,c)=>ecDrawCrescent(h,c)});
 }
 // 4) 굴러오는 달
 function ecRollMoon(b,delay){
   const dir=b.face;
   ecHaz({x:b.x+b.w/2-10,y:b.gy-20,w:20,h:20,vx:dir*2.6,delay,bounce:0,rot:0,
-    upd(h){if(h.t<h.delay){h.x=boss.x+boss.w/2-10+boss.face*20;h.vx=boss.face*2.6;return;}
+    upd(h){const bb=h.own;if(h.t<h.delay){h.x=bb.x+bb.w/2-10+bb.face*20;h.vx=bb.face*2.6;return;}
       if(h.t===h.delay)sfx('rumble');h.x+=h.vx;h.rot+=h.vx*.1;if(frame%3===0)puff(h.x+10,boss.gy-1,2,'#c8d8f4',.8,.05,12);
       if(h.x<ecL()||h.x+h.w>ecR()){h.bounce++;h.vx=-h.vx;h.x=Math.max(ecL(),Math.min(ecR()-h.w,h.x));shake=Math.max(shake,4);sfx('crate');if(h.bounce>=2){h.dead=true;puff(h.x+10,h.y+10,16,'#c8d8f4',1.6,.05,20);}}},
     hurt(h){return h.t>=h.delay&&overlap({x:h.x+3,y:h.y+3,w:14,h:17},p);},drw:(h,c)=>ecDrawRollMoon(h,c)});
