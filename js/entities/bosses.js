@@ -198,6 +198,7 @@ function updateBoss(){
     if(b.t%5===0)puff(b.x+Math.random()*b.w,b.y+Math.random()*b.h,10,Math.random()<.4?b.col:'#ffffff',1.8,.1,30);
     if(b.fly&&b.y<b.gy-b.h)b.y+=1.5;
     if(b.t===60){flash=8;sfx('boom');}
+    if(b.t>=120&&BOSSDEF[b.kind].evolve){ecEvolve(b);return;}
     if(b.t>=120){b.state='dead';b.dead=true;const [cx,cy]=bossCore(b);puff(cx,cy,40,b.col,2.6,0,40);sfx('solve');flash=10;bossHaz=[];
       screenEl.classList.remove('bossfight');$('bossbar').hidden=true;
       for(const e of enemies)if(!e.dead&&e.type!=='boss'){e.dead=true;puff(e.x+e.w/2,e.y+e.h/2,8,'#ffffff',1.2);}
