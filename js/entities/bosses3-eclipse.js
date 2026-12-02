@@ -4,8 +4,8 @@
 // 그리는 함수(ecDraw…)는 draw-bosses3-eclipse.js에 있다 — 그리는 순간에만 부르므로 로드 순서와 상관없다.
 
 Object.assign(BOSSDEF,{
- s3sun:{name:'개기일식',w:32,h:44,hp:150,col:'#ffb43a',weak:{water:2},absorb:{fire:1}},
- s3moon:{name:'개기월식',w:32,h:44,hp:160,col:'#8ab8ff',weak:{fire:2}}});
+ s3sun:{name:'개기일식',w:32,h:44,hp:450,col:'#ffb43a',weak:{water:2},absorb:{fire:1}},
+ s3moon:{name:'개기월식',w:32,h:44,hp:480,col:'#8ab8ff',weak:{fire:2}}});
 
 const EC_NOVA_EVERY=1320,EC_NOVA_CHARGE=240;   // 슈퍼노바: 약 22초마다, 4초 모은다
 function ecHaz(o){bossHaz.push(Object.assign({kind:'custom',t:0,x:0,y:0,w:0,h:0},o));}
