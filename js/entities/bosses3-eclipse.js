@@ -4,8 +4,8 @@
 // 그리는 함수(ecDraw…)는 draw-bosses3-eclipse.js에 있다 — 그리는 순간에만 부르므로 로드 순서와 상관없다.
 
 Object.assign(BOSSDEF,{
- s3sun:{name:'개기일식',w:32,h:44,hp:76,col:'#ffb43a',weak:{water:2},absorb:{fire:1}},
- s3moon:{name:'개기월식',w:32,h:44,hp:80,col:'#8ab8ff',weak:{fire:2}}});
+ s3sun:{name:'개기일식',w:32,h:44,hp:150,col:'#ffb43a',weak:{water:2},absorb:{fire:1}},
+ s3moon:{name:'개기월식',w:32,h:44,hp:160,col:'#8ab8ff',weak:{fire:2}}});
 
 const EC_NOVA_EVERY=1320,EC_NOVA_CHARGE=240;   // 슈퍼노바: 약 22초마다, 4초 모은다
 function ecHaz(o){bossHaz.push(Object.assign({kind:'custom',t:0,x:0,y:0,w:0,h:0},o));}
@@ -146,7 +146,7 @@ Object.assign(BOSSAI,{
   else if(b.state==='novaUp'){b.pose='raise';b.y+=((b.gy-b.h-70)-b.y)*.08;if(b.t>=40){bossGo(b,'nova');ecNova(b);}}
   else if(b.state==='nova'){b.pose='raise';b.y=b.gy-b.h-70+Math.sin(b.t*.1)*2;if(b.t>=EC_NOVA_CHARGE+30){bossGo(b,'novaDown');}}
   else if(b.state==='novaDown'){b.pose=null;b.y+=3;if(b.y>=b.gy-b.h){b.y=b.gy-b.h;shake=6;sfx('boom');bossGo(b,'recover');}}
-  else if(b.state==='recover'){b.pose=null;if(b.y<b.gy-b.h)b.y=Math.min(b.gy-b.h,b.y+3);if(b.t>=(P2?22:36)){bossGo(b,'walk');b.cool=P2?26:44;}}
+  else if(b.state==='recover'){b.pose=null;if(b.y<b.gy-b.h)b.y=Math.min(b.gy-b.h,b.y+3);if(b.t>=(P2?14:22)){bossGo(b,'walk');b.cool=P2?14:26;}}
  },
  // 3-3 개기월식: 냉기 뿜기, 초승달, 달 충돌, 달 던지기, 달 조각 낙하, 달 철퇴, 발차기
  s3moon(b){
@@ -174,6 +174,6 @@ Object.assign(BOSSAI,{
   else if(b.state==='slam'){if(b.t>=(P2?30:42))bossGo(b,'recover');}
   else if(b.state==='kickUp'){b.pose='kickUp';if(b.t===1)faceP(b);if(b.t>=14){b.pose='kick';ecKick(b);bossGo(b,'kick');}}
   else if(b.state==='kick'){if(b.t>=20)bossGo(b,'recover');}
-  else if(b.state==='recover'){b.pose=null;b.ecMark=null;if(b.y<b.gy-b.h)b.y=Math.min(b.gy-b.h,b.y+6);if(b.t>=(P2?22:36)){bossGo(b,'walk');b.cool=P2?26:44;}}
+  else if(b.state==='recover'){b.pose=null;b.ecMark=null;if(b.y<b.gy-b.h)b.y=Math.min(b.gy-b.h,b.y+6);if(b.t>=(P2?14:22)){bossGo(b,'walk');b.cool=P2?14:26;}}
  }
 });

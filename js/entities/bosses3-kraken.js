@@ -3,7 +3,7 @@
 // 패턴: 촉수 내려찍기, 촉수 쓸기, 추적 먹물, 물기둥, 거품 감옥, 부리 물기, 새끼 촉수
 // 모든 공격은 미리 알림(바닥 경고·떨림)이 있고 대쉬나 점프로 피할 수 있다. 쿨다운은 시즌 2처럼 프레임당 0.85.
 
-Object.assign(BOSSDEF,{s3kraken:{name:'크라켄',w:56,h:44,hp:70,col:'#c83a5a',weak:{elec:2}}});
+Object.assign(BOSSDEF,{s3kraken:{name:'크라켄',w:56,h:44,hp:140,col:'#c83a5a',weak:{elec:2}}});
 
 // 촉수 내려찍기: 바닥에 붉은 경고 → 위에서 촉수가 내리친다
 function krSlam(x,warn){
@@ -135,6 +135,6 @@ Object.assign(BOSSAI,{
     if(b.t===20){spawnMinion('slime',bc+(Math.random()<.5?-60:60),b.gy-16);sfx('grow');}
     if(b.t>=36)bossGo(b,'recover');
   }
-  else if(b.state==='recover'){b.krBite=0;b.krShake=0;if(b.t>=(P2?24:38)){bossGo(b,'walk');b.cool=P2?26:44;}}
+  else if(b.state==='recover'){b.krBite=0;b.krShake=0;if(b.t>=(P2?14:24)){bossGo(b,'walk');b.cool=P2?14:26;}}
  }
 });
