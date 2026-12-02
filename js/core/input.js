@@ -25,7 +25,7 @@ addEventListener('keydown',e=>{
   if(k){if(!K[k]&&!e.repeat)P[k]=true;K[k]=true;}
 });
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=false;});
-function releaseAll(){for(const k in K)K[k]=false;moveFingers.clear();document.querySelectorAll('#touch button.on').forEach(b=>b.classList.remove('on'));aim.active=false;}
+function releaseAll(){for(const k in K)K[k]=false;moveFingers.clear();tapAim.id=null;document.querySelectorAll('#touch button.on').forEach(b=>b.classList.remove('on'));aim.active=false;}
 addEventListener('blur',releaseAll);
 // 탭을 바꾸거나 전화가 와서 화면이 가려지면 누르고 있던 키를 모두 뗀다 (돌아왔을 때 혼자 걸어가지 않게)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
@@ -34,11 +34,23 @@ addEventListener('touchend',()=>audioInit(),{passive:true}); // audio.js는 이 
 const screenEl=$('screen');
 function toGame(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*VW;mouse.y=(e.clientY-r.top)/r.height*VH;}
 screenEl.addEventListener('contextmenu',e=>e.preventDefault());
+// 터치 조준: 버튼이 아닌 게임 화면을 누르면 그 곳을 향해 활을 당기고, 떼면 쏜다 (2초 누르면 차지). 누른 채 끌면 조준이 따라온다
+const tapAim={id:null,x:0,y:0};
+function touchToGame(e){const r=cv.getBoundingClientRect();
+  // 세로로 들어 90° 돌렸을 때(html.rot)는 화면 아래쪽이 게임의 오른쪽, 화면 왼쪽이 게임의 아래쪽
+  if(isRot()){tapAim.x=(e.clientY-r.top)/r.height*VW;tapAim.y=(r.right-e.clientX)/r.width*VH;}
+  else{tapAim.x=(e.clientX-r.left)/r.width*VW;tapAim.y=(e.clientY-r.top)/r.height*VH;}}
 screenEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;
   e.preventDefault();TOUCH=true;lastTouchTime=performance.now();audioInit();
   if(state==='title')startGame();else if(state==='over'||state==='win')restart();
+  else if(state==='play'&&tapAim.id===null&&!e.target.closest('button,.pad')){
+    tapAim.id=e.pointerId;touchToGame(e);try{screenEl.setPointerCapture(e.pointerId);}catch(_){}
+    P.bowDown=true;K.bow=true;p.bowSrc='tap';}
 });
+screenEl.addEventListener('pointermove',e=>{if(e.pointerId===tapAim.id){e.preventDefault();touchToGame(e);}});
+{const tapUp=e=>{if(e.pointerId!==tapAim.id)return;tapAim.id=null;if(p.bowSrc==='tap')K.bow=false;};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])screenEl.addEventListener(ev,tapUp);}
 screenEl.addEventListener('mousedown',e=>{
   if(performance.now()-lastTouchTime<800)return;
   e.preventDefault();screenEl.focus();audioInit();TOUCH=false;
@@ -102,9 +114,10 @@ const moveFingers=new Map(); // pointerId → 'a' | 'd'
   const up=e=>{if(moveFingers.delete(e.pointerId))sync();};
   pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('lostpointercapture',up);
 })();
-const CT=()=>TOUCH?{atk:'검 버튼',bow:'활 버튼(끌어서 조준)',el:'속성 버튼',bowHold:'활 버튼을'}:{atk:'좌클릭',bow:'우클릭(마우스 조준)',el:'F 키',bowHold:'우클릭을'};
+const CT=()=>TOUCH?{atk:'검 버튼',bow:'화면 누르기(누른 곳으로 조준)',el:'속성 버튼',bowHold:'활 버튼을'}:{atk:'좌클릭',bow:'우클릭(마우스 조준)',el:'F 키',bowHold:'우클릭을'};
 function currentAim(){
   const cx=p.x+p.w/2,cy=p.y+6;
   if(p.bowSrc==='touch')return aim.dragged?aim.ang:(p.face>0?0:Math.PI);
+  if(p.bowSrc==='tap')return Math.atan2(tapAim.y-cy,tapAim.x+cam-cx);
   return Math.atan2(mouse.y-cy,mouse.x+cam-cx);
 }

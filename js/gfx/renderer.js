@@ -2,7 +2,7 @@
 // 모든 파일은 index.html의 <script> 순서대로 같은 전역 범위에서 실행됩니다.
 
 function drawAimPreview(camR){
-  if(!(p.bowCharging&&p.bowSrc==='touch'&&aim.dragged))return;
+  if(!(p.bowCharging&&((p.bowSrc==='touch'&&aim.dragged)||p.bowSrc==='tap')))return;
   const id=ELEM[elem].id,ch=p.bowChargeT>=BOWFULL&&p.chargedCD<=0;let [s,g]=ch?CHG[id]:normalSG(id);
   let x=p.x+p.w/2,y=p.y+6,vx=Math.cos(p.bowAng)*s,vy=Math.sin(p.bowAng)*s;ctx.fillStyle=ELEM[elem].col;
   for(let i=0;i<60;i++){vy+=g;x+=vx;y+=vy;if(solid(Math.floor(x/TS),Math.floor(y/TS))||y>VH)break;if(i%3===0)ctx.fillRect(Math.round(x-camR),Math.round(y),1,1);}
